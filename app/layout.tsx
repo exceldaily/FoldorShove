@@ -15,13 +15,13 @@ export const metadata: Metadata = {
     title: "Fold or Shove",
     description: "One hand. One decision. Protect your stack.",
     type: "website",
-    images: [{ url: "/og.png", width: 1792, height: 912, alt: "Fold or Shove poker decision training" }],
+    images: [{ url: "/og-v2.png", width: 1792, height: 912, alt: "Fold or Shove — The Decision Room" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Fold or Shove",
     description: "One hand. One decision. Protect your stack.",
-    images: ["/og.png"],
+    images: ["/og-v2.png"],
   },
 };
 

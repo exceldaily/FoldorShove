@@ -3,20 +3,27 @@ import { HomeStats } from "@/components/stats/HomeStats";
 
 export default function Home() {
   return (
-    <main>
-      <section className="hero">
+    <main className="home-page">
+      <section className="hero poker-room-hero">
         <div className="hero-noise" />
+        <div className="room-lamp" aria-hidden="true"><i /></div>
         <div className="hero-copy">
-          <div className="live-label"><i /> POKER DECISION TRAINING</div>
-          <h1>ONE HAND.<br />ONE DECISION.<br /><em>PROTECT YOUR STACK.</em></h1>
-          <p>Read the range. Price the call. Make the move. Fold or Shove turns real poker spots into fast, honest decision training.</p>
+          <div className="club-plaque">
+            <span>EST. MMXXVI</span>
+            <h1><b>FOLD</b><em>OR</em><b>SHOVE</b></h1>
+            <small>THE DECISION ROOM</small>
+          </div>
+          <div className="live-label"><i /> TABLES OPEN · POKER EDUCATION</div>
+          <h2>One hand. One decision.<br /><em>Protect your stack.</em></h2>
+          <p>Pull up a chair. Read the range, price the call, and make the move in a card room built for better decisions—not lucky outcomes.</p>
           <div className="hero-actions">
-            <Link className="btn primary large" href="/play">Start a run <span>→</span></Link>
+            <Link className="btn primary large" href="/play">Take a seat <span>→</span></Link>
             <Link className="btn ghost large" href="/practice">Practice mode</Link>
           </div>
-          <small>No account. No real money. Just better decisions.</small>
+          <small>Members play with virtual chips. No account or real money.</small>
         </div>
         <div className="hero-card">
+          <div className="table-number">TABLE No. 04</div>
           <div className="scenario-preview">
             <header><span>RIVER · HAND 08</span><b>ADVANCED</b></header>
             <div className="mini-table">
@@ -52,7 +59,7 @@ export default function Home() {
           {[
             ["01", "Read the spot", "Your cards, the board, stacks, action history, and opponent profile."],
             ["02", "Choose a line", "Fold, check, call, raise, or shove. Size the bet when it matters."],
-            ["03", "Review the decision", "See the recommended action, score, pot odds, range, and actual outcome."],
+            ["03", "Watch it run out", "See the turn, river, and showdown before reviewing the quality of your decision."],
           ].map(([number, title, text]) => <article key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></article>)}
         </div>
       </section>

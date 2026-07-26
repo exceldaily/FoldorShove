@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { cardKey, createDeck, hasDuplicateCards, shuffleDeck } from "@/engine/deck";
 import { compareHandValues, evaluateSeven } from "@/engine/handEvaluator";
 import { evaluateDecision, ratingForScore, requiredEquity } from "@/engine/decisionEngine";
-import { dailySeed, selectScenario } from "@/engine/scenarioGenerator";
+import { dailySeed, nextDistinctScenarioSeed, selectScenario, visibleCardSignature } from "@/engine/scenarioGenerator";
 import { resolveDecision } from "@/engine/bettingEngine";
+import { buildRunoutStages } from "@/engine/runout";
 import { validateScenario } from "@/engine/scenarioValidator";
 import { scenarios } from "@/data/scenarios";
 import type { Card } from "@/types/poker";
@@ -83,5 +84,22 @@ describe("scenario system", () => {
     const date = new Date("2026-07-26T12:00:00");
     expect(dailySeed(date)).toBe("2026-07-26");
     expect(selectScenario(dailySeed(date)).id).toBe(selectScenario(dailySeed(date)).id);
+  });
+
+  it("changes the visible deal between consecutive hands", () => {
+    const first = selectScenario("survival-hand-1", { difficulty: "Beginner" });
+    const nextSeed = nextDistinctScenarioSeed("survival", 2, first, { difficulty: "Beginner" });
+    const second = selectScenario(nextSeed, { difficulty: "Beginner" });
+    expect(visibleCardSignature(second)).not.toBe(visibleCardSignature(first));
+  });
+
+  it("plays a flop decision through turn, river, and showdown", () => {
+    const flop = selectScenario("flop-runout", { street: "flop" });
+    const result = resolveDecision(flop, "call", "flop-runout", 10_000);
+    const stages = buildRunoutStages(flop, result);
+    expect(stages.map((stage) => stage.street)).toEqual(["turn", "river", "river"]);
+    expect(stages.at(-1)?.board).toHaveLength(5);
+    expect(stages.at(-1)?.revealOpponent).toBe(true);
+    expect(hasDuplicateCards([...flop.playerCards, ...result.opponentCards, ...result.board])).toBe(false);
   });
 });

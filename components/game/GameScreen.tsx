@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PokerTable } from "./PokerTable";
 import { DecisionResult } from "@/components/results/DecisionResult";
@@ -8,9 +8,10 @@ import { SettingsPanel } from "./SettingsPanel";
 import { Tutorial } from "./Tutorial";
 import { botById } from "@/data/botProfiles";
 import { resolveDecision } from "@/engine/bettingEngine";
-import { dailySeed, selectScenario, type ScenarioFilters } from "@/engine/scenarioGenerator";
+import { buildRunoutStages } from "@/engine/runout";
+import { dailySeed, nextDistinctScenarioSeed, selectScenario, type ScenarioFilters } from "@/engine/scenarioGenerator";
 import { KEYS, defaultRun, defaultSettings, defaultStats, readLocal, updateStats, writeLocal } from "@/lib/gameStore";
-import type { GameSettings, HandResult, PlayerAction, RunState } from "@/types/poker";
+import type { Card, GameSettings, HandResult, PlayerAction, PokerStreet, RunState } from "@/types/poker";
 
 type Mode = "survival" | "practice" | "daily";
 const label = (action: PlayerAction) => action === "all-in" ? "All In" : action[0]!.toUpperCase() + action.slice(1);
@@ -23,10 +24,17 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
   const [settings, setSettings] = useState<GameSettings>(defaultSettings);
   const [seed, setSeed] = useState(mode === "daily" ? dailySeed() : `${mode}-hand-1`);
   const [result, setResult] = useState<HandResult | null>(null);
+  const [pendingResult, setPendingResult] = useState<HandResult | null>(null);
+  const [isResolving, setIsResolving] = useState(false);
+  const [runoutBoard, setRunoutBoard] = useState<Card[] | null>(null);
+  const [runoutStreet, setRunoutStreet] = useState<PokerStreet | null>(null);
+  const [runoutStatus, setRunoutStatus] = useState<string | null>(null);
+  const [revealedOpponentCards, setRevealedOpponentCards] = useState<[Card, Card] | null>(null);
   const [raiseAmount, setRaiseAmount] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
   const [timer, setTimer] = useState(20);
+  const runoutTimers = useRef<number[]>([]);
   const scenario = useMemo(() => selectScenario(seed, { ...filters, difficulty: filters.difficulty ?? (mode === "survival" ? run.difficulty : undefined) }), [seed, filters, mode, run.difficulty]);
   const bot = botById[scenario.botId];
   const accuracy = run.decisions ? Math.round((run.correct / run.decisions) * 100) : 100;
@@ -48,9 +56,17 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
     return () => window.clearTimeout(id);
   }, [scenario]);
 
+  const clearRunoutTimers = useCallback(() => {
+    runoutTimers.current.forEach((id) => window.clearTimeout(id));
+    runoutTimers.current = [];
+  }, []);
+
+  useEffect(() => clearRunoutTimers, [clearRunoutTimers]);
+
   const act = useCallback((action: PlayerAction) => {
-    if (result || !scenario.availableActions.includes(action)) return;
+    if (result || pendingResult || isResolving || !scenario.availableActions.includes(action)) return;
     if (action === "all-in" && settings.confirmAllIn && !window.confirm("Commit the full virtual stack?")) return;
+    clearRunoutTimers();
     const resolved = resolveDecision(scenario, action, seed, mode === "practice" ? 10_000 : run.bankroll, raiseAmount);
     const correct = resolved.decision.score >= 75;
     const nextRun: RunState = mode === "practice" ? run : {
@@ -75,8 +91,28 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
       const completed = readLocal<Record<string, boolean>>(KEYS.daily, {});
       writeLocal(KEYS.daily, { ...completed, [dailySeed()]: true });
     }
-    setResult(resolved);
-  }, [mode, raiseAmount, result, run, scenario, seed, settings.confirmAllIn]);
+    const stages = buildRunoutStages(scenario, resolved);
+    const stageDelay = settings.reducedMotion || settings.animationSpeed === "off"
+      ? 90
+      : settings.animationSpeed === "fast" ? 360 : 650;
+    setIsResolving(true);
+    setRunoutBoard([...scenario.communityCards]);
+    setRunoutStreet(scenario.street);
+    setRunoutStatus("Action locked. Playing out the hand…");
+    setRevealedOpponentCards(null);
+    stages.forEach((stage, index) => {
+      runoutTimers.current.push(window.setTimeout(() => {
+        setRunoutBoard(stage.board);
+        setRunoutStreet(stage.street);
+        setRunoutStatus(stage.label);
+        if (stage.revealOpponent) setRevealedOpponentCards(resolved.opponentCards);
+      }, stageDelay * (index + 1)));
+    });
+    runoutTimers.current.push(window.setTimeout(() => {
+      setPendingResult(resolved);
+      setIsResolving(false);
+    }, stageDelay * (stages.length + 1)));
+  }, [clearRunoutTimers, isResolving, mode, pendingResult, raiseAmount, result, run, scenario, seed, settings.animationSpeed, settings.confirmAllIn, settings.reducedMotion]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -89,16 +125,16 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
   }, [act]);
 
   useEffect(() => {
-    if (!settings.timer || result || timer <= 0) return;
+    if (!settings.timer || result || pendingResult || isResolving || timer <= 0) return;
     const id = window.setInterval(() => setTimer((value) => value - 1), 1000);
     return () => window.clearInterval(id);
-  }, [settings.timer, result, timer]);
+  }, [settings.timer, result, pendingResult, isResolving, timer]);
 
   useEffect(() => {
-    if (!settings.timer || timer !== 0 || result) return;
+    if (!settings.timer || timer !== 0 || result || pendingResult || isResolving) return;
     const id = window.setTimeout(() => act(scenario.availableActions.includes("check") ? "check" : "fold"), 0);
     return () => window.clearTimeout(id);
-  }, [act, result, scenario.availableActions, settings.timer, timer]);
+  }, [act, isResolving, pendingResult, result, scenario.availableActions, settings.timer, timer]);
 
   const nextHand = () => {
     if (mode === "daily") {
@@ -111,14 +147,26 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
     }
     const nextNumber = mode === "survival" ? run.handNumber + 1 : sessionHand + 1;
     setSessionHand(nextNumber);
+    let nextDifficulty = run.difficulty;
     if (mode === "survival") {
-      const difficulty = nextNumber >= 16 ? "Advanced" : nextNumber >= 7 ? "Intermediate" : run.difficulty;
-      const nextRun = { ...run, handNumber: nextNumber, difficulty };
+      nextDifficulty = nextNumber >= 16 ? "Advanced" : nextNumber >= 7 ? "Intermediate" : run.difficulty;
+      const nextRun = { ...run, handNumber: nextNumber, difficulty: nextDifficulty };
       setRun(nextRun);
       writeLocal(KEYS.run, nextRun);
     }
-    setSeed(`${mode}-hand-${nextNumber}-${result?.scenarioId ?? "next"}`);
+    const nextFilters = {
+      ...filters,
+      difficulty: filters.difficulty ?? (mode === "survival" ? nextDifficulty : undefined),
+    };
+    setSeed(nextDistinctScenarioSeed(mode, nextNumber, scenario, nextFilters));
+    clearRunoutTimers();
     setResult(null);
+    setPendingResult(null);
+    setIsResolving(false);
+    setRunoutBoard(null);
+    setRunoutStreet(null);
+    setRunoutStatus(null);
+    setRevealedOpponentCards(null);
   };
 
   const finishRun = () => {
@@ -178,7 +226,13 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
           </div>
         </aside>
         <div className="table-column">
-          <PokerTable scenario={scenario} />
+          <PokerTable
+            scenario={scenario}
+            displayBoard={runoutBoard ?? scenario.communityCards}
+            displayStreet={runoutStreet ?? scenario.street}
+            revealedOpponentCards={revealedOpponentCards}
+            status={runoutStatus}
+          />
           <section className="decision-dock" aria-label="Choose your action">
             <div className="decision-context">
               <div><span>TO CALL</span><strong>${scenario.toCall.toLocaleString()}</strong></div>
@@ -192,13 +246,20 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
                 <div>{(scenario.raiseSizes ?? []).slice(0, 4).map((size) => <button key={size} onClick={() => setRaiseAmount(size)}>${size.toLocaleString()}</button>)}</div>
               </div>
             )}
-            <div className="action-grid">
-              {scenario.availableActions.map((action) => (
-                <button className={`action-btn ${action}`} data-testid={`action-${action}`} key={action} onClick={() => act(action)}>
-                  <span>{label(action)}</span><kbd>{hotkeys[action]}</kbd>
-                </button>
-              ))}
-            </div>
+            {pendingResult ? (
+              <div className="showdown-hold">
+                <div><span>HAND COMPLETE</span><strong>{runoutStatus}</strong><small>The final board and opponent cards stay visible until you’re ready.</small></div>
+                <button className="btn primary" data-testid="review-decision" onClick={() => { setResult(pendingResult); setPendingResult(null); }}>Review decision →</button>
+              </div>
+            ) : (
+              <div className="action-grid">
+                {scenario.availableActions.map((action) => (
+                  <button className={`action-btn ${action}`} data-testid={`action-${action}`} disabled={isResolving} key={action} onClick={() => act(action)}>
+                    <span>{label(action)}</span><kbd>{hotkeys[action]}</kbd>
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
         </div>
         <aside className="history-panel">
@@ -207,7 +268,7 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
             {scenario.history.map((item, index) => (
               <li key={`${item.street}-${index}`}><i>{index + 1}</i><div><span>{item.actor}</span><strong>{item.action}{item.amount ? ` · $${item.amount.toLocaleString()}` : ""}</strong><small>{item.street}</small></div></li>
             ))}
-            <li className="current"><i>?</i><div><span>Your decision</span><strong>What’s the move?</strong><small>{scenario.street}</small></div></li>
+            <li className="current"><i>{isResolving || pendingResult ? "✓" : "?"}</i><div><span>{isResolving ? "Hand in progress" : pendingResult ? "Showdown complete" : "Your decision"}</span><strong>{isResolving || pendingResult ? runoutStatus : "What’s the move?"}</strong><small>{runoutStreet ?? scenario.street}</small></div></li>
           </ol>
           <div className="range-note"><span className="eyebrow">Likely range</span><p>{scenario.opponentRange}</p></div>
         </aside>

@@ -1,4 +1,4 @@
-import { cardKey, shuffleDeck } from "./deck";
+import { cardKey, shuffleDeck, SUITS } from "./deck";
 import { pickSeeded, seededRandom } from "./rng";
 import { scenarios } from "@/data/scenarios";
 import type { Difficulty, OpponentKind, Scenario, WeightedHand } from "@/types/poker";
@@ -10,6 +10,26 @@ export interface ScenarioFilters {
   botId?: OpponentKind;
 }
 
+function materializeScenario(scenario: Scenario, seed: string): Scenario {
+  const random = seededRandom(`${seed}:suit-variation`);
+  const shuffledSuits = [...SUITS];
+  for (let index = shuffledSuits.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(random() * (index + 1));
+    [shuffledSuits[index], shuffledSuits[swap]] = [shuffledSuits[swap]!, shuffledSuits[index]!];
+  }
+  const suitMap = Object.fromEntries(SUITS.map((suit, index) => [suit, shuffledSuits[index]!])) as Record<(typeof SUITS)[number], (typeof SUITS)[number]>;
+  const remap = (card: Scenario["playerCards"][number]) => ({ ...card, suit: suitMap[card.suit] });
+  return {
+    ...scenario,
+    playerCards: scenario.playerCards.map(remap) as Scenario["playerCards"],
+    communityCards: scenario.communityCards.map(remap),
+    possibleHands: scenario.possibleHands.map((hand) => ({
+      ...hand,
+      cards: hand.cards.map(remap) as typeof hand.cards,
+    })),
+  };
+}
+
 export function selectScenario(seed: string, filters: ScenarioFilters = {}): Scenario {
   const pool = scenarios.filter((scenario) =>
     (!filters.difficulty || scenario.difficulty === filters.difficulty)
@@ -17,7 +37,25 @@ export function selectScenario(seed: string, filters: ScenarioFilters = {}): Sce
     && (!filters.category || scenario.category === filters.category)
     && (!filters.botId || scenario.botId === filters.botId)
   );
-  return pickSeeded(pool.length ? pool : scenarios, seededRandom(seed));
+  return materializeScenario(pickSeeded(pool.length ? pool : scenarios, seededRandom(seed)), seed);
+}
+
+export function visibleCardSignature(scenario: Scenario): string {
+  return [...scenario.playerCards, ...scenario.communityCards].map(cardKey).join("|");
+}
+
+export function nextDistinctScenarioSeed(
+  mode: string,
+  handNumber: number,
+  previous: Scenario,
+  filters: ScenarioFilters,
+): string {
+  const previousSignature = visibleCardSignature(previous);
+  for (let nonce = 0; nonce < 40; nonce += 1) {
+    const candidate = `${mode}-hand-${handNumber}-${previous.id}-${nonce}`;
+    if (visibleCardSignature(selectScenario(candidate, filters)) !== previousSignature) return candidate;
+  }
+  return `${mode}-hand-${handNumber}-${previous.id}-fallback`;
 }
 
 export function selectOpponentHand(scenario: Scenario, seed: string): WeightedHand {

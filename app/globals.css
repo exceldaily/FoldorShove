@@ -95,6 +95,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   padding: 85px clamp(28px, 7vw, 112px);
   position: relative;
 }
+.hero-noise { inset: 0; pointer-events: none; position: absolute; }
 .hero::after {
   background-image: linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
   background-size: 56px 56px; content: ""; inset: 0; pointer-events: none; position: absolute;
@@ -459,4 +460,242 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; scroll-behavior: auto !important; transition-duration: .001ms !important; }
+}
+
+/* Card room landing refresh */
+.poker-room-hero {
+  background:
+    linear-gradient(180deg, rgba(7, 5, 4, .04) 0 66%, rgba(15, 8, 5, .7) 66%),
+    repeating-linear-gradient(90deg, transparent 0 86px, rgba(193, 145, 73, .035) 86px 88px),
+    radial-gradient(ellipse at 72% 19%, rgba(220, 169, 84, .13), transparent 25%),
+    radial-gradient(ellipse at 32% 20%, rgba(220, 169, 84, .1), transparent 22%),
+    linear-gradient(135deg, #25140f, #130d0a 56%, #17110c);
+  grid-template-columns: minmax(500px, 1.08fr) minmax(420px, .92fr);
+  min-height: 720px;
+  padding-top: 58px;
+}
+.poker-room-hero::before {
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 66, 36, .26) 0 3px, rgba(55, 28, 18, .22) 3px 88px),
+    linear-gradient(#321b11, #160c08);
+  border-top: 8px solid #4f2c1b;
+  bottom: 0;
+  box-shadow: inset 0 1px rgba(230, 178, 94, .13);
+  content: "";
+  height: 31%;
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+.poker-room-hero::after {
+  background-image:
+    radial-gradient(circle, rgba(213, 173, 108, .06) 1px, transparent 1px),
+    linear-gradient(45deg, transparent 47%, rgba(205, 158, 84, .025) 48% 52%, transparent 53%);
+  background-size: 18px 18px, 48px 48px;
+  mask-image: none;
+}
+.room-lamp {
+  border-top: 1px solid rgba(238, 197, 125, .22);
+  height: 90px;
+  left: 62%;
+  position: absolute;
+  top: 0;
+  width: 1px;
+  z-index: 2;
+}
+.room-lamp::before {
+  background: linear-gradient(#5a351e, #24130d);
+  border: 1px solid #805334;
+  border-radius: 50% 50% 12% 12%;
+  box-shadow: 0 8px 30px rgba(238, 180, 86, .22);
+  content: "";
+  height: 28px;
+  left: -54px;
+  position: absolute;
+  top: 80px;
+  width: 108px;
+}
+.room-lamp i {
+  background: linear-gradient(180deg, rgba(235, 184, 93, .16), transparent);
+  clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
+  height: 230px;
+  left: -145px;
+  position: absolute;
+  top: 105px;
+  width: 290px;
+}
+.poker-room-hero .hero-copy { align-self: center; }
+.club-plaque {
+  background:
+    linear-gradient(90deg, transparent, rgba(255,255,255,.04), transparent),
+    linear-gradient(#5b1918, #371010);
+  border: 3px double #b48343;
+  box-shadow: 0 0 0 5px #1b0d09, 0 0 0 6px rgba(192,144,70,.42), 0 18px 40px rgba(0,0,0,.35);
+  color: #ebd9b5;
+  margin-bottom: 34px;
+  max-width: 560px;
+  padding: 16px 26px 19px;
+  position: relative;
+  text-align: center;
+}
+.club-plaque::before, .club-plaque::after {
+  color: #c69a57;
+  content: "◆";
+  font-size: .65rem;
+  position: absolute;
+  top: 14px;
+}
+.club-plaque::before { left: 17px; }
+.club-plaque::after { right: 17px; }
+.club-plaque > span, .club-plaque > small {
+  color: #cba45f;
+  display: block;
+  font-family: Georgia, serif;
+  font-size: .55rem;
+  font-weight: 700;
+  letter-spacing: .27em;
+}
+.club-plaque h1 {
+  align-items: center;
+  display: flex;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.8rem, 4.9vw, 5.2rem);
+  gap: 14px;
+  justify-content: center;
+  letter-spacing: -.055em;
+  line-height: .95;
+  margin: 9px 0;
+  max-width: none;
+  text-shadow: 0 2px #160908;
+}
+.club-plaque h1 b { font-weight: 700; }
+.club-plaque h1 em {
+  color: #d6a64f;
+  font-size: .26em;
+  font-style: italic;
+  letter-spacing: .05em;
+}
+.poker-room-hero .live-label { color: #b89f7d; margin-bottom: 16px; }
+.poker-room-hero .live-label i { background: #bd8e4e; box-shadow: 0 0 0 5px rgba(189,142,78,.1); }
+.poker-room-hero .hero-copy > h2 {
+  color: #eee3cf;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.3rem, 4vw, 4.2rem);
+  font-weight: 500;
+  letter-spacing: -.045em;
+  line-height: .98;
+  margin: 0;
+}
+.poker-room-hero .hero-copy > h2 em { color: #d2a24f; font-style: italic; }
+.poker-room-hero .hero-copy > p { color: #c0ae95; }
+.poker-room-hero .btn.primary {
+  background: linear-gradient(#deb568, #b77f38);
+  border: 1px solid #efce8d;
+  box-shadow: inset 0 1px rgba(255,255,255,.25), 0 4px 0 #6d421f;
+  color: #24150d;
+  font-family: Georgia, serif;
+}
+.poker-room-hero .btn.ghost {
+  background: rgba(41, 23, 16, .7);
+  border-color: rgba(213, 169, 96, .3);
+  color: #e7d5b7;
+  font-family: Georgia, serif;
+}
+.poker-room-hero .hero-card {
+  background: linear-gradient(135deg, #4b2b1a, #21120c);
+  border: 1px solid #6c452b;
+  box-shadow: 0 28px 90px rgba(0,0,0,.55), inset 0 0 0 5px rgba(20,10,7,.55);
+  margin-top: 30px;
+  padding: 25px 20px 20px;
+  transform: rotate(.7deg);
+}
+.table-number {
+  background: #b78a45;
+  border: 1px solid #e0bd7c;
+  color: #26170e;
+  font-family: Georgia, serif;
+  font-size: .58rem;
+  font-weight: 800;
+  left: 50%;
+  letter-spacing: .14em;
+  padding: 6px 14px;
+  position: absolute;
+  top: -13px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 2;
+}
+.poker-room-hero .scenario-preview { background: #121713; border-color: rgba(222, 188, 127, .2); }
+.poker-room-hero .score-preview { background: #2a2117; border-color: rgba(221, 176, 98, .22); }
+.home-page .mode-strip { position: relative; }
+.home-page .daily-card, .home-page .home-stats { border-color: rgba(200, 158, 91, .16); }
+
+/* Visible street-by-street runout */
+.board-card-slot { perspective: 600px; }
+.board-card-slot.new-card .playing-card { animation: deal-community-card .48s cubic-bezier(.2,.78,.25,1); }
+.opponent-reveal .playing-card { animation: reveal-opponent-card .45s ease-out both; }
+.opponent-reveal .playing-card:last-child { animation-delay: .1s; }
+.runout-status {
+  align-items: center;
+  background: rgba(7, 16, 11, .78);
+  border: 1px solid rgba(227,172,86,.32);
+  border-radius: 18px;
+  bottom: 17px;
+  color: #f0d49b;
+  display: flex;
+  font-size: .58rem;
+  font-weight: 800;
+  gap: 7px;
+  left: 50%;
+  letter-spacing: .04em;
+  padding: 7px 12px;
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 4;
+}
+.runout-status i {
+  animation: status-pulse 1s ease-in-out infinite;
+  background: var(--amber);
+  border-radius: 50%;
+  height: 5px;
+  width: 5px;
+}
+.action-btn:disabled { cursor: wait; filter: saturate(.45); opacity: .55; }
+.showdown-hold {
+  align-items: center;
+  background: rgba(227,172,86,.07);
+  border: 1px solid rgba(227,172,86,.24);
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  min-height: 62px;
+  padding: 10px 12px 10px 16px;
+}
+.showdown-hold > div { display: flex; flex-direction: column; gap: 2px; }
+.showdown-hold span { color: var(--amber); font-size: .5rem; font-weight: 900; letter-spacing: .12em; }
+.showdown-hold strong { font-size: .72rem; }
+.showdown-hold small { color: var(--muted); font-size: .55rem; }
+@keyframes deal-community-card {
+  from { opacity: 0; transform: translateY(-34px) rotateY(75deg) scale(.88); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes reveal-opponent-card {
+  from { opacity: 0; transform: rotateY(90deg) translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes status-pulse { 50% { box-shadow: 0 0 0 5px rgba(227,172,86,.12); } }
+
+@media (max-width: 1080px) {
+  .poker-room-hero { grid-template-columns: 1fr; }
+  .poker-room-hero .hero-card { margin: 80px auto 0; }
+}
+@media (max-width: 760px) {
+  .poker-room-hero { padding-top: 42px; }
+  .room-lamp { left: 78%; opacity: .65; }
+  .club-plaque { margin: 0 auto 28px; padding-inline: 12px; }
+  .club-plaque h1 { font-size: clamp(2.35rem, 12vw, 3.6rem); gap: 8px; }
+  .poker-room-hero .hero-copy > h2 { font-size: 2.45rem; }
+  .runout-status { bottom: 9px; font-size: .49rem; max-width: 88%; overflow: hidden; text-overflow: ellipsis; }
+  .showdown-hold { align-items: stretch; flex-direction: column; gap: 10px; }
 }
