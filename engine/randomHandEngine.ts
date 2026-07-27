@@ -9,6 +9,7 @@ import type {
   PlayerAction,
   PokerStreet,
   Scenario,
+  StreetDecisionReview,
 } from "@/types/poker";
 import { compareHandValues, evaluateSeven } from "./handEvaluator";
 import { ratingForScore, scenarioRequiredEquity } from "./decisionEngine";
@@ -37,7 +38,7 @@ export interface RandomHandState {
   initialPlayerStack: number;
   playerCommitted: number;
   opponentCommitted: number;
-  decisions: DecisionEvaluation[];
+  decisions: StreetDecisionReview[];
 }
 
 export type RandomActionOutcome =
@@ -286,21 +287,38 @@ function evaluateCurrentDecision(scenario: Scenario, action: PlayerAction): Deci
   };
 }
 
+function buildStreetReview(
+  scenario: Scenario,
+  decision: DecisionEvaluation,
+  sequence: number,
+): StreetDecisionReview {
+  return {
+    sequence,
+    street: scenario.street,
+    board: [...scenario.communityCards],
+    pot: scenario.pot,
+    toCall: scenario.toCall,
+    playerStack: scenario.playerStack,
+    decision,
+  };
+}
+
 function finishHand(
   hand: RandomHandState,
-  decision: DecisionEvaluation,
+  review: StreetDecisionReview,
   seed: string,
   bankroll: number,
   winner: HandResult["winner"],
   opponentAction: string,
 ): RandomActionOutcome {
+  const decision = review.decision;
   const playerHand = evaluateSeven([...hand.scenario.playerCards, ...hand.fullBoard]);
   const opponentHand = evaluateSeven([...hand.opponentCards, ...hand.fullBoard]);
   const potAwarded = winner === "player" ? hand.scenario.pot : winner === "tie" ? Math.floor(hand.scenario.pot / 2) : 0;
   const endingStack = hand.scenario.playerStack + potAwarded;
   const delta = endingStack - hand.initialPlayerStack;
-  const decisions = [...hand.decisions, decision];
-  const averageScore = Math.round(decisions.reduce((sum, item) => sum + item.score, 0) / decisions.length);
+  const decisions = [...hand.decisions, review];
+  const averageScore = Math.round(decisions.reduce((sum, item) => sum + item.decision.score, 0) / decisions.length);
   const aggregateDecision: DecisionEvaluation = {
     ...decision,
     score: averageScore,
@@ -324,6 +342,7 @@ function finishHand(
     bankrollAfter: Math.max(0, bankroll + delta),
     playedAt: new Date().toISOString(),
     streetDecisions: decisions.length,
+    streetReviews: decisions,
   };
   return {
     kind: "complete",
@@ -339,11 +358,11 @@ function finishHand(
   };
 }
 
-function showdown(hand: RandomHandState, decision: DecisionEvaluation, seed: string, bankroll: number, opponentAction: string) {
+function showdown(hand: RandomHandState, review: StreetDecisionReview, seed: string, bankroll: number, opponentAction: string) {
   const player = evaluateSeven([...hand.scenario.playerCards, ...hand.fullBoard]);
   const opponent = evaluateSeven([...hand.opponentCards, ...hand.fullBoard]);
   const comparison = compareHandValues(player, opponent);
-  return finishHand(hand, decision, seed, bankroll, comparison > 0 ? "player" : comparison < 0 ? "opponent" : "tie", opponentAction);
+  return finishHand(hand, review, seed, bankroll, comparison > 0 ? "player" : comparison < 0 ? "opponent" : "tie", opponentAction);
 }
 
 export function createRandomHand(seed: string, options: RandomHandOptions): RandomHandState {
@@ -452,13 +471,14 @@ export function playRandomAction(
   const scenario = hand.scenario;
   if (!scenario.availableActions.includes(action)) throw new Error(`Illegal ${action} action on ${scenario.street}.`);
   const decision = evaluateCurrentDecision(scenario, action);
+  const review = buildStreetReview(scenario, decision, hand.decisions.length + 1);
   const [, bigBlind] = blindValues(scenario.blinds);
   const history = [...scenario.history];
 
   if (action === "fold") {
     history.push({ actor: "You", street: scenario.street, action: "Fold" });
     const folded = { ...hand, scenario: { ...scenario, history } };
-    return finishHand(folded, decision, seed, bankroll, "opponent", "Wins without showdown");
+    return finishHand(folded, review, seed, bankroll, "opponent", "Wins without showdown");
   }
 
   let playerStack = scenario.playerStack;
@@ -486,7 +506,7 @@ export function playRandomAction(
         ...hand,
         playerCommitted,
         opponentCommitted,
-        decisions: [...hand.decisions, decision],
+        decisions: [...hand.decisions, review],
         scenario: { ...scenario, history, pot, playerStack, opponentStack, toCall: amount },
       }, seed);
       return { kind: "continue", hand: response, label: `Opponent bets $${amount.toLocaleString()} — action is back on you.` };
@@ -525,7 +545,7 @@ export function playRandomAction(
         decisions: hand.decisions,
         scenario: { ...scenario, history, pot, playerStack, opponentStack, toCall: 0 },
       };
-      return finishHand(won, decision, seed, bankroll, "player", "Folds");
+      return finishHand(won, review, seed, bankroll, "player", "Folds");
     }
     const amountToCall = Math.min(opponentStack, Math.max(0, amount - scenario.toCall));
     opponentStack -= amountToCall;
@@ -538,14 +558,14 @@ export function playRandomAction(
     ...hand,
     playerCommitted,
     opponentCommitted,
-    decisions: [...hand.decisions, decision],
+    decisions: [...hand.decisions, review],
     scenario: { ...scenario, history, pot, playerStack, opponentStack, toCall: 0 },
   };
   const allIn = playerStack === 0 || opponentStack === 0 || action === "all-in";
   if (scenario.street === "river" || allIn) {
     return showdown(
       { ...updated, decisions: hand.decisions },
-      decision,
+      review,
       seed,
       bankroll,
       allIn ? "All in — showdown" : "Betting complete — showdown",

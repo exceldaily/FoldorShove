@@ -92,6 +92,16 @@ export interface DecisionEvaluation {
   estimatedEquity: number;
 }
 
+export interface StreetDecisionReview {
+  sequence: number;
+  street: PokerStreet;
+  board: Card[];
+  pot: number;
+  toCall: number;
+  playerStack: number;
+  decision: DecisionEvaluation;
+}
+
 export interface HandResult {
   scenarioId: string;
   seed: string;
@@ -107,6 +117,7 @@ export interface HandResult {
   bankrollAfter: number;
   playedAt: string;
   streetDecisions?: number;
+  streetReviews?: StreetDecisionReview[];
 }
 
 export interface RunState {

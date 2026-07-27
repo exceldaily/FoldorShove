@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { PlayingCard } from "@/components/poker/PlayingCard";
 import type { HandResult, Scenario } from "@/types/poker";
 
@@ -16,7 +15,15 @@ export function DecisionResult({ result, scenario, onNext }: {
   scenario: Scenario;
   onNext: () => void;
 }) {
-  const [showDetails, setShowDetails] = useState(false);
+  const reviews = result.streetReviews ?? [{
+    sequence: 1,
+    street: scenario.street,
+    board: scenario.communityCards,
+    pot: scenario.pot,
+    toCall: scenario.toCall,
+    playerStack: scenario.playerStack,
+    decision: result.decision,
+  }];
   const luckMismatch = result.decision.score >= 75 && result.winner === "opponent"
     ? "Strong decision. Unlucky result."
     : result.decision.score < 55 && result.winner === "player"
@@ -37,13 +44,12 @@ export function DecisionResult({ result, scenario, onNext }: {
         {luckMismatch && <p className="separation-note">{luckMismatch}</p>}
         <div className="result-grid">
           <section>
-            <span className="eyebrow">Decision</span>
+            <span className="eyebrow">Hand summary</span>
             <dl className="result-list">
-              <div><dt>Your action</dt><dd>{actionLabel(result.decision.selectedAction, scenario.toCall)}</dd></div>
-              <div><dt>Recommended</dt><dd>{actionLabel(result.decision.recommendedAction, scenario.toCall)}</dd></div>
-              <div><dt>Decision score</dt><dd>{result.decision.score}/100</dd></div>
-              {result.streetDecisions && result.streetDecisions > 1 && <div><dt>Street decisions</dt><dd>{result.streetDecisions}</dd></div>}
-              <div><dt>Estimated equity</dt><dd>{Math.round(result.decision.estimatedEquity * 100)}%</dd></div>
+              <div><dt>Overall score</dt><dd>{result.decision.score}/100</dd></div>
+              <div><dt>Decisions reviewed</dt><dd>{reviews.length}</dd></div>
+              <div><dt>Final action</dt><dd>{actionLabel(result.decision.selectedAction, scenario.toCall)}</dd></div>
+              <div><dt>Final hand</dt><dd>{result.playerHand.description}</dd></div>
             </dl>
           </section>
           <section>
@@ -58,8 +64,69 @@ export function DecisionResult({ result, scenario, onNext }: {
             </p>
           </section>
         </div>
+        <section className="street-review-section">
+          <header>
+            <div><span className="eyebrow">Your complete line</span><h3>Decision-by-decision review</h3></div>
+            <small>{reviews.length} {reviews.length === 1 ? "action" : "actions"} graded</small>
+          </header>
+          <div className="street-review-list">
+            {reviews.map((review) => {
+              const actionScores = Object.entries(review.decision.actionScores)
+                .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
+              return (
+                <article className="street-review-card" key={`${review.street}-${review.sequence}`}>
+                  <header>
+                    <div className="street-review-title">
+                      <i>{String(review.sequence).padStart(2, "0")}</i>
+                      <div><span>{review.street} decision</span><strong>{actionLabel(review.decision.selectedAction, review.toCall)}</strong></div>
+                    </div>
+                    <span className={`street-score ${review.decision.rating.toLowerCase()}`}>
+                      <b>{review.decision.score}</b><small>{review.decision.rating}</small>
+                    </span>
+                  </header>
+                  <div className="street-review-context">
+                    <div className="review-board" aria-label={`${review.street} board`}>
+                      {review.board.length
+                        ? review.board.map((card, index) => <PlayingCard card={card} key={`${card.rank}-${card.suit}-${index}`} small />)
+                        : <span>No community cards yet</span>}
+                    </div>
+                    <dl>
+                      <div><dt>Pot</dt><dd>${review.pot.toLocaleString()}</dd></div>
+                      <div><dt>To call</dt><dd>${review.toCall.toLocaleString()}</dd></div>
+                      <div><dt>Your stack</dt><dd>${review.playerStack.toLocaleString()}</dd></div>
+                      <div><dt>Equity</dt><dd>{Math.round(review.decision.estimatedEquity * 100)}%</dd></div>
+                      {review.toCall > 0 && <div><dt>Needed</dt><dd>{Math.round(review.decision.requiredEquity * 100)}%</dd></div>}
+                    </dl>
+                  </div>
+                  <div className="review-comparison">
+                    <div><span>You chose</span><strong>{actionLabel(review.decision.selectedAction, review.toCall)}</strong></div>
+                    <i>→</i>
+                    <div><span>Best line</span><strong>{actionLabel(review.decision.recommendedAction, review.toCall)}</strong></div>
+                  </div>
+                  <p>{review.decision.explanation}</p>
+                  <div className="review-action-scores" aria-label={`${review.street} action scores`}>
+                    {actionScores.map(([action, score]) => (
+                      <div
+                        className={`${action === review.decision.selectedAction ? "selected" : ""} ${action === review.decision.recommendedAction ? "recommended" : ""}`}
+                        key={action}
+                      >
+                        <span>
+                          <b>{actionLabel(action, review.toCall)}</b>
+                          {action === review.decision.selectedAction && <small>Your choice</small>}
+                          {action === review.decision.recommendedAction && <small>Best</small>}
+                        </span>
+                        <i><em style={{ width: `${score}%` }} /></i>
+                        <strong>{score}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
         <section className="analysis-box">
-          <span className="eyebrow">Why</span>
+          <span className="eyebrow">Overall takeaway</span>
           <p>{result.decision.explanation}</p>
           {scenario.toCall > 0 && (
             <p className="math-line">
@@ -68,19 +135,10 @@ export function DecisionResult({ result, scenario, onNext }: {
             </p>
           )}
           <div className="concepts">{result.decision.concepts.map((concept) => <span key={concept}>{concept}</span>)}</div>
-          {showDetails && (
-            <div className="score-breakdown">
-              {Object.entries(result.decision.actionScores)
-                .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
-                .map(([action, score]) => <span key={action}><b>{actionLabel(action, scenario.toCall)}</b><i><em style={{ width: `${score}%` }} /></i><strong>{score}</strong></span>)}
-              <p><b>Likely range:</b> {scenario.opponentRange}</p>
-              <p className="mono">Reproducible seed: {result.seed}</p>
-            </div>
-          )}
+          <p className="review-range"><b>Opponent read:</b> {scenario.opponentRange}</p>
         </section>
         <footer className="result-action-bar">
           <div className="result-secondary-actions">
-            <button className="btn secondary" onClick={() => setShowDetails((value) => !value)}>{showDetails ? "Hide details" : "Review details"}</button>
             <a className="btn secondary" href={`/practice?category=${encodeURIComponent(scenario.category)}`}>Practice concept</a>
           </div>
           <button className="btn primary next-hand-btn" data-testid="next-hand" onClick={onNext}>Next hand →</button>

@@ -151,6 +151,14 @@ describe("random multi-street hands", () => {
     if (completed?.kind === "complete") {
       expect(completed.result.board).toHaveLength(5);
       expect(completed.result.streetDecisions).toBe(decisions);
+      expect(completed.result.streetReviews).toHaveLength(decisions);
+      expect([...new Set(completed.result.streetReviews?.map((review) => review.street) ?? [])]).toEqual([
+        "preflop", "flop", "turn", "river",
+      ]);
+      expect(completed.result.streetReviews?.every((review) =>
+        review.decision.actionScores[review.decision.selectedAction] !== undefined
+        && review.decision.explanation.length > 0
+      )).toBe(true);
     }
   });
 
