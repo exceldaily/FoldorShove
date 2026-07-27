@@ -73,10 +73,12 @@ export function DecisionResult({ result, scenario, onNext }: {
             </div>
           )}
         </section>
-        <footer>
-          <button className="btn secondary" onClick={() => setShowDetails((value) => !value)}>{showDetails ? "Hide details" : "Review details"}</button>
-          <a className="btn secondary" href={`/practice?category=${encodeURIComponent(scenario.category)}`}>Practice concept</a>
-          <button className="btn primary" onClick={onNext}>Next hand →</button>
+        <footer className="result-action-bar">
+          <div className="result-secondary-actions">
+            <button className="btn secondary" onClick={() => setShowDetails((value) => !value)}>{showDetails ? "Hide details" : "Review details"}</button>
+            <a className="btn secondary" href={`/practice?category=${encodeURIComponent(scenario.category)}`}>Practice concept</a>
+          </div>
+          <button className="btn primary next-hand-btn" data-testid="next-hand" onClick={onNext}>Next hand →</button>
         </footer>
       </article>
     </div>

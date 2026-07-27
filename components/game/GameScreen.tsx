@@ -137,11 +137,12 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
   }, [act, isResolving, pendingResult, result, scenario.availableActions, settings.timer, timer]);
 
   const nextHand = () => {
+    const completedResult = result ?? pendingResult;
     if (mode === "daily") {
       router.push("/");
       return;
     }
-    if (mode === "survival" && result?.bankrollAfter === 0) {
+    if (mode === "survival" && completedResult?.bankrollAfter === 0) {
       finishRun();
       return;
     }
@@ -249,7 +250,10 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
             {pendingResult ? (
               <div className="showdown-hold">
                 <div><span>HAND COMPLETE</span><strong>{runoutStatus}</strong><small>The final board and opponent cards stay visible until you’re ready.</small></div>
-                <button className="btn primary" data-testid="review-decision" onClick={() => { setResult(pendingResult); setPendingResult(null); }}>Review decision →</button>
+                <div className="showdown-actions">
+                  <button className="btn secondary" data-testid="review-decision" onClick={() => { setResult(pendingResult); setPendingResult(null); }}>Review decision</button>
+                  <button className="btn primary" data-testid="next-hand-direct" onClick={nextHand}>Next hand →</button>
+                </div>
               </div>
             ) : (
               <div className="action-grid">

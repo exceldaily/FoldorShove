@@ -296,6 +296,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .score-breakdown > span em { background: var(--amber); display: block; height: 100%; }
 .score-breakdown p { font-size: .58rem; margin: 8px 0 0; }
 .result-panel > footer, .settings-panel > footer { display: flex; gap: 8px; justify-content: flex-end; padding-top: 18px; }
+.result-panel > footer.result-action-bar {
+  align-items: center;
+  background: rgba(25,31,27,.97);
+  border-top: 1px solid rgba(227,172,86,.25);
+  bottom: -25px;
+  box-shadow: 0 -14px 30px rgba(5,8,6,.28);
+  margin: 18px -25px -25px;
+  padding: 14px 25px 16px;
+  position: sticky;
+  z-index: 5;
+}
+.result-secondary-actions { display: flex; gap: 8px; }
+.next-hand-btn { min-width: 170px; }
 .settings-panel { width: min(560px, 100%); }
 .settings-list { padding: 12px 0; }
 .setting-row, .select-setting { align-items: center; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); cursor: pointer; display: flex; justify-content: space-between; padding: 14px 3px; text-align: left; width: 100%; }
@@ -443,6 +456,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .result-grid { gap: 15px; grid-template-columns: 1fr; }
   .result-panel > footer { flex-wrap: wrap; }
   .result-panel > footer .btn { flex: 1; }
+  .result-panel > footer.result-action-bar { align-items: stretch; flex-direction: column-reverse; }
+  .result-secondary-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .next-hand-btn { min-height: 48px; width: 100%; }
   .page-shell { padding: 55px 18px 80px; }
   .page-intro.split { align-items: start; flex-direction: column; gap: 25px; }
   .filter-panel { grid-template-columns: 1fr; padding: 20px; }
@@ -673,6 +689,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   padding: 10px 12px 10px 16px;
 }
 .showdown-hold > div { display: flex; flex-direction: column; gap: 2px; }
+.showdown-hold > .showdown-actions { flex-direction: row; gap: 8px; }
 .showdown-hold span { color: var(--amber); font-size: .5rem; font-weight: 900; letter-spacing: .12em; }
 .showdown-hold strong { font-size: .72rem; }
 .showdown-hold small { color: var(--muted); font-size: .55rem; }
@@ -698,4 +715,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .poker-room-hero .hero-copy > h2 { font-size: 2.45rem; }
   .runout-status { bottom: 9px; font-size: .49rem; max-width: 88%; overflow: hidden; text-overflow: ellipsis; }
   .showdown-hold { align-items: stretch; flex-direction: column; gap: 10px; }
+  .showdown-hold > .showdown-actions { display: grid; grid-template-columns: 1fr 1fr; }
 }
