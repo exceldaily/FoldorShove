@@ -13,6 +13,11 @@ export function requiredEquity(pot: number, toCall: number): number {
   return toCall / (pot + toCall + toCall);
 }
 
+export function scenarioRequiredEquity(scenario: Pick<Scenario, "pot" | "toCall" | "potIncludesOutstandingBet">): number {
+  if (scenario.toCall <= 0) return 0;
+  return scenario.toCall / (scenario.pot + scenario.toCall + (scenario.potIncludesOutstandingBet ? 0 : scenario.toCall));
+}
+
 export function recommendedAction(scenario: Scenario): PlayerAction {
   return (Object.entries(scenario.actionScores) as [PlayerAction, number][])
     .sort((a, b) => b[1] - a[1])[0]![0];
@@ -28,7 +33,7 @@ export function evaluateDecision(scenario: Scenario, selectedAction: PlayerActio
     actionScores: scenario.actionScores,
     explanation: scenario.explanation,
     concepts: scenario.concepts,
-    requiredEquity: requiredEquity(scenario.pot, scenario.toCall),
+    requiredEquity: scenarioRequiredEquity(scenario),
     estimatedEquity: scenario.equity,
   };
 }

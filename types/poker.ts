@@ -67,6 +67,7 @@ export interface Scenario {
   opponentPosition: string;
   history: BettingAction[];
   toCall: number;
+  potIncludesOutstandingBet?: boolean;
   availableActions: PlayerAction[];
   botId: OpponentKind;
   opponentRange: string;
@@ -105,6 +106,7 @@ export interface HandResult {
   potAwarded: number;
   bankrollAfter: number;
   playedAt: string;
+  streetDecisions?: number;
 }
 
 export interface RunState {

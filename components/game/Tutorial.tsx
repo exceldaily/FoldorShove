@@ -7,8 +7,8 @@ const steps = [
   ["02", "Read the board", "Look for made hands, draws, and cards that change which player has the range advantage."],
   ["03", "Price the call", "Compare the amount to call with the pot. You need enough equity to justify the price."],
   ["04", "Profile the opponent", "A bet from The Rock means something different from the same bet by The Maniac."],
-  ["05", "Choose deliberately", "Fold, check, call, raise, or shove. Use the keyboard shortcuts when you are ready."],
-  ["06", "Separate skill from luck", "A strong choice can lose. A poor choice can win. Your decision score ignores the result."],
+  ["05", "Play every street", "Fold, check, call, bet, raise, or shove as action returns to you from preflop through the river."],
+  ["06", "Separate skill from luck", "A strong line can lose. A poor line can win. Your hand score grades the decisions, not the result."],
 ];
 
 export function Tutorial({ onComplete }: { onComplete: () => void }) {

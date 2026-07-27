@@ -1,21 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PokerTable } from "./PokerTable";
 import { DecisionResult } from "@/components/results/DecisionResult";
 import { SettingsPanel } from "./SettingsPanel";
 import { Tutorial } from "./Tutorial";
 import { botById } from "@/data/botProfiles";
-import { resolveDecision } from "@/engine/bettingEngine";
 import { buildRunoutStages } from "@/engine/runout";
-import { dailySeed, nextDistinctScenarioSeed, selectScenario, type ScenarioFilters } from "@/engine/scenarioGenerator";
+import { scenarioRequiredEquity } from "@/engine/decisionEngine";
+import { createRandomHand, playRandomAction, type RandomHandState } from "@/engine/randomHandEngine";
+import { dailySeed, type ScenarioFilters } from "@/engine/scenarioGenerator";
 import { KEYS, defaultRun, defaultSettings, defaultStats, readLocal, updateStats, writeLocal } from "@/lib/gameStore";
 import type { Card, GameSettings, HandResult, PlayerAction, PokerStreet, RunState } from "@/types/poker";
 
 type Mode = "survival" | "practice" | "daily";
-const label = (action: PlayerAction) => action === "all-in" ? "All In" : action[0]!.toUpperCase() + action.slice(1);
+const label = (action: PlayerAction, toCall = 0) => action === "all-in"
+  ? "All In"
+  : action === "raise" && toCall === 0
+    ? "Bet"
+    : action[0]!.toUpperCase() + action.slice(1);
 const hotkeys: Partial<Record<PlayerAction, string>> = { fold: "F", check: "K", call: "C", raise: "R", "all-in": "A" };
+const streetOrder: PokerStreet[] = ["preflop", "flop", "turn", "river"];
+const freshSeed = (mode: Mode, handNumber: number) => {
+  const nonce = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return `${mode}-hand-${handNumber}-${nonce}`;
+};
 
 export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; filters?: ScenarioFilters }) {
   const router = useRouter();
@@ -23,6 +33,16 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
   const [sessionHand, setSessionHand] = useState(1);
   const [settings, setSettings] = useState<GameSettings>(defaultSettings);
   const [seed, setSeed] = useState(mode === "daily" ? dailySeed() : `${mode}-hand-1`);
+  const [hand, setHand] = useState<RandomHandState>(() => createRandomHand(
+    mode === "daily" ? dailySeed() : `${mode}-hand-1`,
+    {
+      bankroll: mode === "practice" ? 10_000 : defaultRun.bankroll,
+      difficulty: filters.difficulty ?? defaultRun.difficulty,
+      botId: filters.botId,
+      startStreet: filters.street,
+      category: filters.category,
+    },
+  ));
   const [result, setResult] = useState<HandResult | null>(null);
   const [pendingResult, setPendingResult] = useState<HandResult | null>(null);
   const [isResolving, setIsResolving] = useState(false);
@@ -35,18 +55,28 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
   const [showTutorial, setShowTutorial] = useState(false);
   const [timer, setTimer] = useState(20);
   const runoutTimers = useRef<number[]>([]);
-  const scenario = useMemo(() => selectScenario(seed, { ...filters, difficulty: filters.difficulty ?? (mode === "survival" ? run.difficulty : undefined) }), [seed, filters, mode, run.difficulty]);
+  const scenario = hand.scenario;
   const bot = botById[scenario.botId];
   const accuracy = run.decisions ? Math.round((run.correct / run.decisions) * 100) : 100;
 
   useEffect(() => {
     const id = window.setTimeout(() => {
-      if (mode === "survival") setRun(readLocal(KEYS.run, defaultRun));
+      const loadedRun = mode === "survival" ? readLocal(KEYS.run, defaultRun) : defaultRun;
+      if (mode === "survival") setRun(loadedRun);
       setSettings(readLocal(KEYS.settings, defaultSettings));
       setShowTutorial(!readLocal(KEYS.tutorial, false) && mode === "survival");
+      const initialSeed = mode === "daily" ? dailySeed() : freshSeed(mode, mode === "survival" ? loadedRun.handNumber : 1);
+      setSeed(initialSeed);
+      setHand(createRandomHand(initialSeed, {
+        bankroll: mode === "practice" ? 10_000 : loadedRun.bankroll,
+        difficulty: filters.difficulty ?? loadedRun.difficulty,
+        botId: filters.botId,
+        startStreet: filters.street,
+        category: filters.category,
+      }));
     }, 0);
     return () => window.clearTimeout(id);
-  }, [mode]);
+  }, [filters.botId, filters.category, filters.difficulty, filters.street, mode]);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -67,7 +97,25 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
     if (result || pendingResult || isResolving || !scenario.availableActions.includes(action)) return;
     if (action === "all-in" && settings.confirmAllIn && !window.confirm("Commit the full virtual stack?")) return;
     clearRunoutTimers();
-    const resolved = resolveDecision(scenario, action, seed, mode === "practice" ? 10_000 : run.bankroll, raiseAmount);
+    const outcome = playRandomAction(hand, action, seed, mode === "practice" ? 10_000 : run.bankroll, raiseAmount);
+    if (outcome.kind === "continue") {
+      const transitionDelay = settings.reducedMotion || settings.animationSpeed === "off"
+        ? 90
+        : settings.animationSpeed === "fast" ? 260 : 460;
+      setIsResolving(true);
+      setRunoutBoard(outcome.hand.scenario.communityCards);
+      setRunoutStreet(outcome.hand.scenario.street);
+      setRunoutStatus(outcome.label);
+      runoutTimers.current.push(window.setTimeout(() => {
+        setHand(outcome.hand);
+        setRunoutBoard(null);
+        setRunoutStreet(null);
+        setRunoutStatus(null);
+        setIsResolving(false);
+      }, transitionDelay));
+      return;
+    }
+    const resolved = outcome.result;
     const correct = resolved.decision.score >= 75;
     const nextRun: RunState = mode === "practice" ? run : {
       ...run,
@@ -112,7 +160,7 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
       setPendingResult(resolved);
       setIsResolving(false);
     }, stageDelay * (stages.length + 1)));
-  }, [clearRunoutTimers, isResolving, mode, pendingResult, raiseAmount, result, run, scenario, seed, settings.animationSpeed, settings.confirmAllIn, settings.reducedMotion]);
+  }, [clearRunoutTimers, hand, isResolving, mode, pendingResult, raiseAmount, result, run, scenario, seed, settings.animationSpeed, settings.confirmAllIn, settings.reducedMotion]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -155,11 +203,15 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
       setRun(nextRun);
       writeLocal(KEYS.run, nextRun);
     }
-    const nextFilters = {
-      ...filters,
-      difficulty: filters.difficulty ?? (mode === "survival" ? nextDifficulty : undefined),
-    };
-    setSeed(nextDistinctScenarioSeed(mode, nextNumber, scenario, nextFilters));
+    const nextSeed = freshSeed(mode, nextNumber);
+    setSeed(nextSeed);
+    setHand(createRandomHand(nextSeed, {
+      bankroll: mode === "practice" ? 10_000 : (completedResult?.bankrollAfter ?? run.bankroll),
+      difficulty: filters.difficulty ?? nextDifficulty,
+      botId: filters.botId,
+      startStreet: filters.street,
+      category: filters.category,
+    }));
     clearRunoutTimers();
     setResult(null);
     setPendingResult(null);
@@ -186,6 +238,15 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
     Object.values(KEYS).forEach((key) => window.localStorage.removeItem(key));
     setRun(defaultRun);
     setSettings(defaultSettings);
+    const resetSeed = freshSeed(mode, 1);
+    setSeed(resetSeed);
+    setHand(createRandomHand(resetSeed, {
+      bankroll: mode === "practice" ? 10_000 : defaultRun.bankroll,
+      difficulty: filters.difficulty ?? defaultRun.difficulty,
+      botId: filters.botId,
+      startStreet: filters.street,
+      category: filters.category,
+    }));
     setShowSettings(false);
   };
 
@@ -235,15 +296,22 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
             status={runoutStatus}
           />
           <section className="decision-dock" aria-label="Choose your action">
+            <div className="street-progress" aria-label="Hand progress">
+              {streetOrder.map((street) => (
+                <span className={`${streetOrder.indexOf(street) < streetOrder.indexOf(scenario.street) ? "complete" : ""} ${street === scenario.street ? "current" : ""}`} key={street}>
+                  {streetOrder.indexOf(street) < streetOrder.indexOf(scenario.street) ? "✓" : street === scenario.street ? "●" : "○"} {street}
+                </span>
+              ))}
+            </div>
             <div className="decision-context">
               <div><span>TO CALL</span><strong>${scenario.toCall.toLocaleString()}</strong></div>
-              {settings.showPotOdds && scenario.toCall > 0 && <p>You need <b>{Math.round((scenario.toCall / (scenario.pot + scenario.toCall * 2)) * 100)}% equity</b> to call.</p>}
+              {settings.showPotOdds && scenario.toCall > 0 && <p>You need <b>{Math.round(scenarioRequiredEquity(scenario) * 100)}% equity</b> to call.</p>}
               {settings.beginnerHints && <p className="hint">Hint: Consider {bot.name.toLowerCase()}’s {bot.bluffFrequency > 50 ? "wide bluffing range" : "value-heavy range"}.</p>}
             </div>
             {scenario.availableActions.includes("raise") && (
               <div className="raise-control">
-                <label htmlFor="raise-size">Raise size <strong>${raiseAmount.toLocaleString()}</strong></label>
-                <input id="raise-size" type="range" min={Math.max(scenario.toCall * 2, scenario.raiseSizes?.[0] ?? 0)} max={scenario.playerStack} step={50} value={raiseAmount} onChange={(event) => setRaiseAmount(Number(event.target.value))} />
+                <label htmlFor="raise-size">{scenario.toCall > 0 ? "Raise" : "Bet"} size <strong>${raiseAmount.toLocaleString()}</strong></label>
+                <input id="raise-size" type="range" min={scenario.raiseSizes?.[0] ?? Math.min(scenario.playerStack, Math.max(50, scenario.toCall))} max={scenario.playerStack} step={50} value={raiseAmount} onChange={(event) => setRaiseAmount(Number(event.target.value))} />
                 <div>{(scenario.raiseSizes ?? []).slice(0, 4).map((size) => <button key={size} onClick={() => setRaiseAmount(size)}>${size.toLocaleString()}</button>)}</div>
               </div>
             )}
@@ -259,7 +327,7 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
               <div className="action-grid">
                 {scenario.availableActions.map((action) => (
                   <button className={`action-btn ${action}`} data-testid={`action-${action}`} disabled={isResolving} key={action} onClick={() => act(action)}>
-                    <span>{label(action)}</span><kbd>{hotkeys[action]}</kbd>
+                    <span>{label(action, scenario.toCall)}</span><kbd>{hotkeys[action]}</kbd>
                   </button>
                 ))}
               </div>

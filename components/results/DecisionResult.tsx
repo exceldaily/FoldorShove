@@ -4,7 +4,11 @@ import { useState } from "react";
 import { PlayingCard } from "@/components/poker/PlayingCard";
 import type { HandResult, Scenario } from "@/types/poker";
 
-const actionLabel = (action: string) => action === "all-in" ? "All In" : action[0]!.toUpperCase() + action.slice(1);
+const actionLabel = (action: string, toCall = 0) => action === "all-in"
+  ? "All In"
+  : action === "raise" && toCall === 0
+    ? "Bet"
+    : action[0]!.toUpperCase() + action.slice(1);
 const money = (value: number) => `${value >= 0 ? "+" : "−"}$${Math.abs(value).toLocaleString()}`;
 
 export function DecisionResult({ result, scenario, onNext }: {
@@ -35,9 +39,10 @@ export function DecisionResult({ result, scenario, onNext }: {
           <section>
             <span className="eyebrow">Decision</span>
             <dl className="result-list">
-              <div><dt>Your action</dt><dd>{actionLabel(result.decision.selectedAction)}</dd></div>
-              <div><dt>Recommended</dt><dd>{actionLabel(result.decision.recommendedAction)}</dd></div>
+              <div><dt>Your action</dt><dd>{actionLabel(result.decision.selectedAction, scenario.toCall)}</dd></div>
+              <div><dt>Recommended</dt><dd>{actionLabel(result.decision.recommendedAction, scenario.toCall)}</dd></div>
               <div><dt>Decision score</dt><dd>{result.decision.score}/100</dd></div>
+              {result.streetDecisions && result.streetDecisions > 1 && <div><dt>Street decisions</dt><dd>{result.streetDecisions}</dd></div>}
               <div><dt>Estimated equity</dt><dd>{Math.round(result.decision.estimatedEquity * 100)}%</dd></div>
             </dl>
           </section>
@@ -58,7 +63,7 @@ export function DecisionResult({ result, scenario, onNext }: {
           <p>{result.decision.explanation}</p>
           {scenario.toCall > 0 && (
             <p className="math-line">
-              Call {scenario.toCall.toLocaleString()} into a final pot of {(scenario.pot + scenario.toCall * 2).toLocaleString()} ·
+              Call {scenario.toCall.toLocaleString()} into a final pot of {(scenario.pot + scenario.toCall + (scenario.potIncludesOutstandingBet ? 0 : scenario.toCall)).toLocaleString()} ·
               Required equity {Math.round(result.decision.requiredEquity * 100)}%
             </p>
           )}
@@ -67,7 +72,7 @@ export function DecisionResult({ result, scenario, onNext }: {
             <div className="score-breakdown">
               {Object.entries(result.decision.actionScores)
                 .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
-                .map(([action, score]) => <span key={action}><b>{actionLabel(action)}</b><i><em style={{ width: `${score}%` }} /></i><strong>{score}</strong></span>)}
+                .map(([action, score]) => <span key={action}><b>{actionLabel(action, scenario.toCall)}</b><i><em style={{ width: `${score}%` }} /></i><strong>{score}</strong></span>)}
               <p><b>Likely range:</b> {scenario.opponentRange}</p>
               <p className="mono">Reproducible seed: {result.seed}</p>
             </div>

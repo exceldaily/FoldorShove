@@ -17,15 +17,15 @@ export const metadata: Metadata = {
   keywords: ["poker training", "Texas Hold'em", "poker decisions", "pot odds", "virtual chips"],
   openGraph: {
     title: "Fold or Shove",
-    description: "One hand. One decision. Protect your stack.",
+    description: "Fresh shuffled hands. Every street. Better poker decisions.",
     type: "website",
-    images: [{ url: "/og-v2.png", width: 1792, height: 912, alt: "Fold or Shove — The Decision Room" }],
+    images: [{ url: "/og-v3.png", width: 1731, height: 909, alt: "Fold or Shove — Every Street. Every Decision." }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Fold or Shove",
-    description: "One hand. One decision. Protect your stack.",
-    images: ["/og-v2.png"],
+    description: "Fresh shuffled hands. Every street. Better poker decisions.",
+    images: ["/og-v3.png"],
   },
 };
 

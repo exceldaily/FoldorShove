@@ -235,6 +235,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .you-label { align-items: center; background: #1f2521; border: 1px solid var(--line); border-radius: 5px; display: flex; font-size: .54rem; gap: 10px; margin-top: -5px; padding: 7px 12px; z-index: 2; }
 .you-label span { color: var(--muted); }
 .decision-dock { background: #171c19; border-top: 1px solid var(--line); padding: 14px 20px 18px; }
+.street-progress { display: grid; gap: 6px; grid-template-columns: repeat(4, 1fr); margin-bottom: 12px; }
+.street-progress span {
+  border-bottom: 2px solid #303731;
+  color: var(--dim);
+  font-size: .48rem;
+  font-weight: 850;
+  letter-spacing: .09em;
+  padding: 0 2px 7px;
+  text-transform: uppercase;
+}
+.street-progress span.complete { border-color: #55745f; color: #8da497; }
+.street-progress span.current { border-color: var(--amber); color: var(--amber-2); }
 .decision-context { align-items: center; display: flex; gap: 20px; margin-bottom: 12px; min-height: 34px; }
 .decision-context > div { border-right: 1px solid var(--line); padding-right: 20px; }
 .decision-context span { color: var(--dim); display: block; font-size: .5rem; font-weight: 850; letter-spacing: .1em; }
@@ -342,9 +354,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .filter-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 20px; grid-template-columns: repeat(4, 1fr); margin-top: 50px; padding: 28px; }
 .filter-group { display: flex; flex-direction: column; gap: 8px; }
 .filter-group label { color: var(--muted); font-size: .6rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.random-deal-note { background: #242a26; border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column; min-height: 38px; padding: 7px 9px; }
+.random-deal-note strong { color: var(--amber-2); font-size: .65rem; }
+.random-deal-note small { color: var(--dim); font-size: .48rem; margin-top: 2px; }
 .topic-grid { display: flex; flex-wrap: wrap; gap: 7px; grid-column: 1 / -1; }
 .topic-grid button { background: #232925; border: 1px solid var(--line); border-radius: 20px; color: var(--muted); cursor: pointer; font-size: .65rem; padding: 8px 12px; }
 .topic-grid button.selected { background: rgba(227,172,86,.12); border-color: var(--amber); color: var(--amber-2); }
+.random-deal-features span { background: #232925; border: 1px solid var(--line); border-radius: 20px; color: var(--muted); font-size: .62rem; padding: 8px 12px; }
 .filter-panel > .btn { grid-column: 1 / -1; justify-self: start; }
 .level-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-width: 220px; padding: 18px; }
 .level-card > span { color: var(--amber); font-size: .58rem; font-weight: 850; letter-spacing: .12em; }

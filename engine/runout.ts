@@ -23,7 +23,7 @@ export function buildRunoutStages(scenario: Scenario, result: HandResult): Runou
       revealOpponent: false,
     }];
   }
-  if (result.opponentAction === "Folds to pressure") {
+  if (result.winner === "player" && result.opponentAction.toLowerCase().includes("fold")) {
     return [{
       board: scenario.communityCards,
       street: scenario.street,

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { cardKey, createDeck, hasDuplicateCards, shuffleDeck } from "@/engine/deck";
 import { compareHandValues, evaluateSeven } from "@/engine/handEvaluator";
-import { evaluateDecision, ratingForScore, requiredEquity } from "@/engine/decisionEngine";
+import { evaluateDecision, ratingForScore, requiredEquity, scenarioRequiredEquity } from "@/engine/decisionEngine";
 import { dailySeed, nextDistinctScenarioSeed, selectScenario, visibleCardSignature } from "@/engine/scenarioGenerator";
 import { resolveDecision } from "@/engine/bettingEngine";
 import { buildRunoutStages } from "@/engine/runout";
+import { createRandomHand, playRandomAction } from "@/engine/randomHandEngine";
 import { validateScenario } from "@/engine/scenarioValidator";
 import { scenarios } from "@/data/scenarios";
 import type { Card } from "@/types/poker";
@@ -53,6 +54,7 @@ describe("hand evaluation", () => {
 describe("decision and pot math", () => {
   it("calculates the final-pot call price", () => {
     expect(requiredEquity(1200, 400)).toBeCloseTo(0.2);
+    expect(scenarioRequiredEquity({ pot: 1600, toCall: 400, potIncludesOutstandingBet: true })).toBeCloseTo(0.2);
   });
 
   it("maps scores to transparent ratings", () => {
@@ -101,5 +103,80 @@ describe("scenario system", () => {
     expect(stages.at(-1)?.board).toHaveLength(5);
     expect(stages.at(-1)?.revealOpponent).toBe(true);
     expect(hasDuplicateCards([...flop.playerCards, ...result.opponentCards, ...result.board])).toBe(false);
+  });
+
+  it("stops the runout immediately when the opponent folds", () => {
+    const flop = selectScenario("folded-pot", { street: "flop" });
+    const result = resolveDecision(flop, "call", "folded-pot", 10_000);
+    const stages = buildRunoutStages(flop, { ...result, winner: "player", opponentAction: "Folds" });
+    expect(stages).toHaveLength(1);
+    expect(stages[0]?.board).toEqual(flop.communityCards);
+    expect(stages[0]?.revealOpponent).toBe(false);
+  });
+});
+
+describe("random multi-street hands", () => {
+  it("deals unique cards and produces different hands from different seeds", () => {
+    const first = createRandomHand("random-one", { bankroll: 10_000, difficulty: "Beginner" });
+    const second = createRandomHand("random-two", { bankroll: 10_000, difficulty: "Beginner" });
+    const firstCards = [...first.scenario.playerCards, ...first.opponentCards, ...first.fullBoard];
+    expect(hasDuplicateCards(firstCards)).toBe(false);
+    expect(firstCards.map(cardKey)).not.toEqual(
+      [...second.scenario.playerCards, ...second.opponentCards, ...second.fullBoard].map(cardKey),
+    );
+  });
+
+  it("returns action to the player on every street through showdown", () => {
+    let hand = createRandomHand("four-street-hand", { bankroll: 10_000, difficulty: "Intermediate" });
+    const visited = new Set([hand.scenario.street]);
+    let decisions = 0;
+    let completed: ReturnType<typeof playRandomAction> | null = null;
+    while (decisions < 10) {
+      const action = hand.scenario.availableActions.includes("call")
+        ? "call"
+        : hand.scenario.availableActions.includes("check")
+          ? "check"
+          : "fold";
+      const outcome = playRandomAction(hand, action, "four-street-hand", 10_000);
+      decisions += 1;
+      if (outcome.kind === "complete") {
+        completed = outcome;
+        break;
+      }
+      hand = outcome.hand;
+      visited.add(hand.scenario.street);
+    }
+    expect([...visited]).toEqual(["preflop", "flop", "turn", "river"]);
+    expect(completed?.kind).toBe("complete");
+    if (completed?.kind === "complete") {
+      expect(completed.result.board).toHaveLength(5);
+      expect(completed.result.streetDecisions).toBe(decisions);
+    }
+  });
+
+  it("completes varied generated deals without exceeding the bankroll", () => {
+    for (let index = 0; index < 20; index += 1) {
+      const bankroll = index === 0 ? 750 : 10_000;
+      let hand = createRandomHand(`generated-${index}`, { bankroll, difficulty: "Advanced" });
+      expect(hand.initialPlayerStack).toBeLessThanOrEqual(bankroll);
+      let result: ReturnType<typeof playRandomAction> | null = null;
+      for (let decision = 0; decision < 10; decision += 1) {
+        const action = hand.scenario.availableActions.includes("call")
+          ? "call"
+          : hand.scenario.availableActions.includes("check")
+            ? "check"
+            : "fold";
+        const outcome = playRandomAction(hand, action, `generated-${index}`, bankroll);
+        if (outcome.kind === "complete") {
+          result = outcome;
+          break;
+        }
+        hand = outcome.hand;
+      }
+      expect(result?.kind).toBe("complete");
+      if (result?.kind === "complete") {
+        expect(result.result.bankrollAfter).toBe(Math.max(0, bankroll + result.result.delta));
+      }
+    }
   });
 });

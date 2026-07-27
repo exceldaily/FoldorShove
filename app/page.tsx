@@ -14,8 +14,8 @@ export default function Home() {
             <small>THE DECISION ROOM</small>
           </div>
           <div className="live-label"><i /> TABLES OPEN · POKER EDUCATION</div>
-          <h2>One hand. One decision.<br /><em>Protect your stack.</em></h2>
-          <p>Pull up a chair. Read the range, price the call, and make the move in a card room built for better decisions—not lucky outcomes.</p>
+          <h2>Every street. Every decision.<br /><em>Protect your stack.</em></h2>
+          <p>Pull up a chair for a fresh shuffled deal. Read the range, price each call, and play the hand from preflop through the river.</p>
           <div className="hero-actions">
             <Link className="btn primary large" href="/play">Take a seat <span>→</span></Link>
             <Link className="btn ghost large" href="/practice">Practice mode</Link>
@@ -47,19 +47,19 @@ export default function Home() {
       <section className="mode-strip">
         <Link href="/daily" className="daily-card">
           <span className="calendar-icon">26<small>JUL</small></span>
-          <div><span className="eyebrow">Daily hand</span><h2>One spot. Same for everyone.</h2><p>A seeded decision refreshes every calendar day.</p></div>
+          <div><span className="eyebrow">Daily hand</span><h2>One full deal. Same for everyone.</h2><p>A seeded four-street hand refreshes every calendar day.</p></div>
           <b>Play today’s hand →</b>
         </Link>
         <HomeStats />
       </section>
 
       <section className="how-section">
-        <div className="section-heading"><span className="eyebrow">The training loop</span><h2>Make the call. Learn the why.</h2><p>Every hand is built to teach one useful poker concept—not to reward lucky cards.</p></div>
+        <div className="section-heading"><span className="eyebrow">The training loop</span><h2>Play the line. Learn the why.</h2><p>Every deal is randomly generated, while each street decision is scored for the poker concept it tests.</p></div>
         <div className="step-grid">
           {[
-            ["01", "Read the spot", "Your cards, the board, stacks, action history, and opponent profile."],
-            ["02", "Choose a line", "Fold, check, call, raise, or shove. Size the bet when it matters."],
-            ["03", "Watch it run out", "See the turn, river, and showdown before reviewing the quality of your decision."],
+            ["01", "Take a fresh deal", "A full deck generates new hole cards, positions, stacks, opponent, and board."],
+            ["02", "Play every street", "Fold, check, call, bet, raise, or shove as action moves from preflop to river."],
+            ["03", "Review the full line", "See the showdown and a score that reflects every decision you made during the hand."],
           ].map(([number, title, text]) => <article key={number}><span>{number}</span><h3>{title}</h3><p>{text}</p></article>)}
         </div>
       </section>
