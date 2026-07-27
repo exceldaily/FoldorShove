@@ -1,5 +1,5 @@
-import { GameScreen } from "@/components/game/GameScreen";
+import { ChallengeMode } from "@/components/challenges/ChallengeMode";
 
 export default function DailyPage() {
-  return <GameScreen mode="daily" />;
+  return <ChallengeMode type="daily" />;
 }

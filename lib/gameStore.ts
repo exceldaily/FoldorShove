@@ -1,4 +1,5 @@
 import type { GameSettings, HandResult, PlayerStatistics, RunState } from "@/types/poker";
+import { isCorrectDecision, isStrongDecision } from "@/engine/scoring";
 
 export const defaultRun: RunState = {
   active: true,
@@ -27,10 +28,13 @@ export const defaultSettings: GameSettings = {
 
 export const defaultStats: PlayerStatistics = {
   totalHands: 0,
+  totalDecisions: 0,
   correctDecisions: 0,
   bankrollHighScore: 10_000,
   longestStreak: 0,
   optimalDecisions: 0,
+  strongDecisions: 0,
+  acceptableDecisions: 0,
   questionableDecisions: 0,
   poorDecisions: 0,
   byStreet: {
@@ -84,42 +88,68 @@ export function updateStats(
   category: string,
   practice = false,
 ): PlayerStatistics {
-  const correct = result.decision.score >= 75;
-  const streak = correct ? (previous.recentHands.filter((hand) => hand.decision.score >= 75).slice(0, 9).length + 1) : 0;
+  const reviews = result.streetReviews?.length
+    ? result.streetReviews
+    : [{
+        sequence: 1,
+        street,
+        board: result.board,
+        pot: result.potAwarded,
+        toCall: 0,
+        playerStack: result.bankrollAfter,
+        decision: result.decision,
+      }];
+  const correctCount = reviews.filter((review) => isCorrectDecision(review.decision)).length;
+  let runningStreak = 0;
+  let handBestStreak = 0;
+  reviews.forEach((review) => {
+    runningStreak = isStrongDecision(review.decision) ? runningStreak + 1 : 0;
+    handBestStreak = Math.max(handBestStreak, runningStreak);
+  });
   const categoryStat = previous.byCategory[category] ?? { played: 0, correct: 0 };
+  const byStreet = { ...previous.byStreet };
+  reviews.forEach((review) => {
+    byStreet[review.street] = {
+      played: byStreet[review.street].played + 1,
+      correct: byStreet[review.street].correct + (isCorrectDecision(review.decision) ? 1 : 0),
+    };
+  });
+  const optimal = reviews.filter((review) => review.decision.rating === "Optimal").length;
+  const strong = reviews.filter((review) => review.decision.rating === "Strong").length;
+  const acceptable = reviews.filter((review) => review.decision.rating === "Acceptable").length;
+  const questionable = reviews.filter((review) => review.decision.rating === "Questionable").length;
+  const poor = reviews.filter((review) => review.decision.rating === "Poor").length;
+  const xpEarned = reviews.reduce((sum, review) => sum + Math.max(10, Math.round(review.decision.score / 2)), 0);
   const next: PlayerStatistics = {
     ...previous,
     totalHands: previous.totalHands + 1,
-    correctDecisions: previous.correctDecisions + (correct ? 1 : 0),
+    totalDecisions: previous.totalDecisions + reviews.length,
+    correctDecisions: previous.correctDecisions + correctCount,
     bankrollHighScore: practice ? previous.bankrollHighScore : Math.max(previous.bankrollHighScore, result.bankrollAfter),
-    longestStreak: Math.max(previous.longestStreak, streak),
-    optimalDecisions: previous.optimalDecisions + (result.decision.rating === "Optimal" ? 1 : 0),
-    questionableDecisions: previous.questionableDecisions + (result.decision.rating === "Questionable" ? 1 : 0),
-    poorDecisions: previous.poorDecisions + (result.decision.rating === "Poor" ? 1 : 0),
-    byStreet: {
-      ...previous.byStreet,
-      [street]: {
-        played: previous.byStreet[street].played + 1,
-        correct: previous.byStreet[street].correct + (correct ? 1 : 0),
-      },
-    },
+    longestStreak: Math.max(previous.longestStreak, handBestStreak),
+    optimalDecisions: previous.optimalDecisions + optimal,
+    strongDecisions: previous.strongDecisions + strong,
+    acceptableDecisions: previous.acceptableDecisions + acceptable,
+    questionableDecisions: previous.questionableDecisions + questionable,
+    poorDecisions: previous.poorDecisions + poor,
+    byStreet,
     byOpponent: {
       ...previous.byOpponent,
       [botId]: {
-        played: previous.byOpponent[botId].played + 1,
-        correct: previous.byOpponent[botId].correct + (correct ? 1 : 0),
+        played: previous.byOpponent[botId].played + reviews.length,
+        correct: previous.byOpponent[botId].correct + correctCount,
       },
     },
     byCategory: {
       ...previous.byCategory,
       [category]: {
-        played: categoryStat.played + 1,
-        correct: categoryStat.correct + (correct ? 1 : 0),
+        played: categoryStat.played + reviews.length,
+        correct: categoryStat.correct + correctCount,
       },
     },
     recentHands: [result, ...previous.recentHands].slice(0, 20),
-    xp: previous.xp + Math.max(10, Math.round(result.decision.score / 2)),
-    level: Math.floor((previous.xp + Math.max(10, Math.round(result.decision.score / 2))) / 500) + 1,
+    xp: previous.xp + xpEarned,
+    level: Math.floor((previous.xp + xpEarned) / 500) + 1,
     achievements: [...previous.achievements],
   };
   if (!next.achievements.includes("first-read")) next.achievements.push("first-read");

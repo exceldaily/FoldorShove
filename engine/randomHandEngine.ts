@@ -13,6 +13,7 @@ import type {
 } from "@/types/poker";
 import { compareHandValues, evaluateSeven } from "./handEvaluator";
 import { ratingForScore, scenarioRequiredEquity } from "./decisionEngine";
+import { isStrategicallyValid } from "./scoring";
 import { shuffleDeck } from "./deck";
 import { pickSeeded, seededRandom } from "./rng";
 
@@ -284,6 +285,7 @@ function evaluateCurrentDecision(scenario: Scenario, action: PlayerAction): Deci
     concepts: scenario.concepts,
     requiredEquity: scenarioRequiredEquity(scenario),
     estimatedEquity: scenario.equity,
+    strategicallyValid: isStrategicallyValid(score, scenario.actionScores),
   };
 }
 
@@ -323,6 +325,7 @@ function finishHand(
     ...decision,
     score: averageScore,
     rating: ratingForScore(averageScore),
+    strategicallyValid: decisions.every((item) => item.decision.strategicallyValid),
     explanation: decisions.length > 1
       ? `Across ${decisions.length} street decisions, your average score was ${averageScore}/100. ${decision.explanation}`
       : decision.explanation,
@@ -371,7 +374,13 @@ export function createRandomHand(seed: string, options: RandomHandOptions): Rand
   const playerCards = deck.slice(0, 2) as [Card, Card];
   const opponentCards = deck.slice(2, 4) as [Card, Card];
   const fullBoard = deck.slice(4, 9);
-  const preferredBigBlind = options.difficulty === "Advanced" ? 200 : options.difficulty === "Intermediate" ? 150 : 100;
+  const preferredBigBlind = options.difficulty === "Expert"
+    ? 300
+    : options.difficulty === "Advanced"
+      ? 200
+      : options.difficulty === "Intermediate"
+        ? 150
+        : 100;
   const bigBlind = Math.max(1, Math.min(preferredBigBlind, Math.floor(options.bankroll / 10) || 1));
   const smallBlind = Math.max(1, Math.floor(bigBlind / 2));
   const playerPosition = random() < 0.5 ? "Button" : "Big Blind";

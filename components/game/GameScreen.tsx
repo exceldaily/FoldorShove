@@ -3,18 +3,42 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PokerTable } from "./PokerTable";
+import { RunObjective } from "./RunObjective";
 import { DecisionResult } from "@/components/results/DecisionResult";
 import { SettingsPanel } from "./SettingsPanel";
 import { Tutorial } from "./Tutorial";
 import { botById } from "@/data/botProfiles";
+import { campaignTableById, campaignTables } from "@/data/campaignTables";
+import { missionById } from "@/data/missions";
 import { buildRunoutStages } from "@/engine/runout";
 import { scenarioRequiredEquity } from "@/engine/decisionEngine";
+import {
+  canSaveOfficialDaily,
+  canSaveOfficialWeekly,
+  challengeSummary,
+  createDailyChallenge,
+  createWeeklyChallenge,
+  dailyChallengeSeed,
+  weeklyChallengeSeed,
+} from "@/engine/challengeEngine";
+import {
+  createCampaignRun,
+  finalizeCampaignRun,
+  isCampaignRun,
+  recordCampaignDecision,
+  completeCampaignHand,
+} from "@/engine/campaignEngine";
+import { isCorrectDecision, calculateAccuracy } from "@/engine/scoring";
+import { seededRandom } from "@/engine/rng";
+import { updateOpponentMastery } from "@/engine/opponentMastery";
 import { createRandomHand, playRandomAction, type RandomHandState } from "@/engine/randomHandEngine";
-import { dailySeed, type ScenarioFilters } from "@/engine/scenarioGenerator";
+import type { ScenarioFilters } from "@/engine/scenarioGenerator";
 import { KEYS, defaultRun, defaultSettings, defaultStats, readLocal, updateStats, writeLocal } from "@/lib/gameStore";
-import type { Card, GameSettings, HandResult, PlayerAction, PokerStreet, RunState } from "@/types/poker";
+import { GAME_DATA_KEY, loadGameData, saveActiveCampaignRun, saveFinishedCampaignRun, saveGameData } from "@/lib/progressionStore";
+import type { Card, GameSettings, HandResult, PlayerAction, PokerStreet, RunState, StreetDecisionReview } from "@/types/poker";
+import type { DailyChallengeResult, WeeklyChallengeResult } from "@/types/progression";
 
-type Mode = "survival" | "practice" | "daily";
+type Mode = "survival" | "practice" | "daily" | "weekly";
 const label = (action: PlayerAction, toCall = 0) => action === "all-in"
   ? "All In"
   : action === "raise" && toCall === 0
@@ -26,18 +50,30 @@ const freshSeed = (mode: Mode, handNumber: number) => {
   const nonce = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   return `${mode}-hand-${handNumber}-${nonce}`;
 };
+const challengeSeed = (mode: Mode) => mode === "daily"
+  ? dailyChallengeSeed()
+  : mode === "weekly"
+    ? weeklyChallengeSeed()
+    : null;
+const challengeHandLimit = (mode: Mode) => mode === "daily" ? 10 : mode === "weekly" ? 30 : 0;
+
+const opponentForRun = (run: RunState, seed: string, fallback?: ScenarioFilters["botId"]) => {
+  if (!isCampaignRun(run)) return fallback;
+  const opponents = campaignTableById[run.tableId]?.opponents ?? campaignTables[0]!.opponents;
+  return opponents[Math.floor(seededRandom(`${seed}:campaign-opponent`)() * opponents.length)]!;
+};
 
 export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; filters?: ScenarioFilters }) {
   const router = useRouter();
   const [run, setRun] = useState<RunState>(defaultRun);
   const [sessionHand, setSessionHand] = useState(1);
   const [settings, setSettings] = useState<GameSettings>(defaultSettings);
-  const [seed, setSeed] = useState(mode === "daily" ? dailySeed() : `${mode}-hand-1`);
+  const [seed, setSeed] = useState(challengeSeed(mode) ? `${challengeSeed(mode)}:hand:1` : `${mode}-hand-1`);
   const [hand, setHand] = useState<RandomHandState>(() => createRandomHand(
-    mode === "daily" ? dailySeed() : `${mode}-hand-1`,
+    challengeSeed(mode) ? `${challengeSeed(mode)}:hand:1` : `${mode}-hand-1`,
     {
       bankroll: mode === "practice" ? 10_000 : defaultRun.bankroll,
-      difficulty: filters.difficulty ?? defaultRun.difficulty,
+      difficulty: filters.difficulty ?? (mode === "weekly" ? "Advanced" : mode === "daily" ? "Intermediate" : defaultRun.difficulty),
       botId: filters.botId,
       startStreet: filters.street,
       category: filters.category,
@@ -54,23 +90,44 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
   const [showSettings, setShowSettings] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
   const [timer, setTimer] = useState(20);
+  const [challengeReviews, setChallengeReviews] = useState<StreetDecisionReview[]>([]);
+  const [challengeDecisionTimes, setChallengeDecisionTimes] = useState<number[]>([]);
   const runoutTimers = useRef<number[]>([]);
+  const decisionStartedAt = useRef(0);
   const scenario = hand.scenario;
   const bot = botById[scenario.botId];
-  const accuracy = run.decisions ? Math.round((run.correct / run.decisions) * 100) : 100;
+  const accuracy = calculateAccuracy(run.correct, run.decisions);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
-      const loadedRun = mode === "survival" ? readLocal(KEYS.run, defaultRun) : defaultRun;
+      let loadedRun: RunState = defaultRun;
+      if (mode === "survival") {
+        const data = loadGameData();
+        if (data.activeCampaignRun) {
+          loadedRun = data.activeCampaignRun;
+        } else {
+          const created = createCampaignRun(
+            campaignTables[0]!,
+            `campaign-backyard-game-${globalThis.crypto?.randomUUID?.() ?? Date.now()}`,
+          );
+          loadedRun = created;
+          saveGameData({ ...data, activeCampaignRun: created });
+        }
+      }
       if (mode === "survival") setRun(loadedRun);
       setSettings(readLocal(KEYS.settings, defaultSettings));
       setShowTutorial(!readLocal(KEYS.tutorial, false) && mode === "survival");
-      const initialSeed = mode === "daily" ? dailySeed() : freshSeed(mode, mode === "survival" ? loadedRun.handNumber : 1);
+      const baseChallengeSeed = challengeSeed(mode);
+      const initialSeed = baseChallengeSeed
+        ? `${baseChallengeSeed}:hand:1`
+        : mode === "survival" && isCampaignRun(loadedRun)
+          ? `${loadedRun.seed}:hand:${loadedRun.handNumber}`
+          : freshSeed(mode, mode === "survival" ? loadedRun.handNumber : 1);
       setSeed(initialSeed);
       setHand(createRandomHand(initialSeed, {
         bankroll: mode === "practice" ? 10_000 : loadedRun.bankroll,
-        difficulty: filters.difficulty ?? loadedRun.difficulty,
-        botId: filters.botId,
+        difficulty: filters.difficulty ?? (mode === "weekly" ? "Advanced" : mode === "daily" ? "Intermediate" : loadedRun.difficulty),
+        botId: opponentForRun(loadedRun, initialSeed, filters.botId),
         startStreet: filters.street,
         category: filters.category,
       }));
@@ -82,6 +139,7 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
     const id = window.setTimeout(() => {
       setRaiseAmount(scenario.raiseSizes?.[0] ?? Math.max(scenario.toCall * 3, Math.round(scenario.pot * 0.66)));
       setTimer(20);
+      decisionStartedAt.current = Date.now();
     }, 0);
     return () => window.clearTimeout(id);
   }, [scenario]);
@@ -98,6 +156,35 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
     if (action === "all-in" && settings.confirmAllIn && !window.confirm("Commit the full virtual stack?")) return;
     clearRunoutTimers();
     const outcome = playRandomAction(hand, action, seed, mode === "practice" ? 10_000 : run.bankroll, raiseAmount);
+    const currentReview = outcome.hand.decisions.at(-1);
+    let decisionRun: RunState = run;
+    if (currentReview) {
+      if (mode === "daily" || mode === "weekly") {
+        setChallengeReviews((reviews) => [...reviews, currentReview]);
+        setChallengeDecisionTimes((times) => [...times, Math.max(0, Date.now() - decisionStartedAt.current)]);
+      }
+      if (mode === "survival" && isCampaignRun(run)) {
+        decisionRun = recordCampaignDecision(
+          run,
+          currentReview,
+          scenario.botId,
+          scenario.category,
+          Math.max(0, Date.now() - decisionStartedAt.current),
+        );
+      } else {
+        const correct = isCorrectDecision(currentReview.decision);
+        const streak = correct ? run.streak + 1 : 0;
+        decisionRun = {
+          ...run,
+          decisions: run.decisions + 1,
+          correct: run.correct + (correct ? 1 : 0),
+          streak,
+          bestStreak: Math.max(run.bestStreak, streak),
+        };
+      }
+      setRun(decisionRun);
+      if (mode === "survival" && isCampaignRun(decisionRun)) saveActiveCampaignRun(decisionRun);
+    }
     if (outcome.kind === "continue") {
       const transitionDelay = settings.reducedMotion || settings.animationSpeed === "off"
         ? 90
@@ -116,28 +203,43 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
       return;
     }
     const resolved = outcome.result;
-    const correct = resolved.decision.score >= 75;
-    const nextRun: RunState = mode === "practice" ? run : {
-      ...run,
-      bankroll: resolved.bankrollAfter,
-      decisions: run.decisions + 1,
-      correct: run.correct + (correct ? 1 : 0),
-      streak: correct ? run.streak + 1 : 0,
-      bestStreak: Math.max(run.bestStreak, correct ? run.streak + 1 : 0),
-      largestPotWon: resolved.delta > 0 ? Math.max(run.largestPotWon, resolved.potAwarded) : run.largestPotWon,
-      largestPotLost: resolved.delta < 0 ? Math.max(run.largestPotLost, Math.abs(resolved.delta)) : run.largestPotLost,
-      active: resolved.bankrollAfter > 0,
-    };
-    const previousStats = readLocal(KEYS.stats, defaultStats);
-    const nextStats = updateStats(previousStats, resolved, scenario.street, scenario.botId, scenario.category, mode === "practice");
-    writeLocal(KEYS.stats, nextStats);
-    if (mode === "survival") {
-      setRun(nextRun);
-      writeLocal(KEYS.run, nextRun);
+    let nextRun: RunState = decisionRun;
+    if (mode === "survival" && isCampaignRun(decisionRun)) {
+      nextRun = completeCampaignHand(decisionRun, resolved);
+    } else if (mode !== "practice") {
+      nextRun = {
+        ...decisionRun,
+        bankroll: resolved.bankrollAfter,
+        largestPotWon: resolved.delta > 0 ? Math.max(decisionRun.largestPotWon, resolved.potAwarded) : decisionRun.largestPotWon,
+        largestPotLost: resolved.delta < 0 ? Math.max(decisionRun.largestPotLost, Math.abs(resolved.delta)) : decisionRun.largestPotLost,
+        active: resolved.bankrollAfter > 0,
+      };
     }
-    if (mode === "daily") {
-      const completed = readLocal<Record<string, boolean>>(KEYS.daily, {});
-      writeLocal(KEYS.daily, { ...completed, [dailySeed()]: true });
+    const previousStats = readLocal(KEYS.stats, defaultStats);
+    let nextStats = updateStats(previousStats, resolved, scenario.street, scenario.botId, scenario.category, mode === "practice");
+    if (mode === "survival" && isCampaignRun(nextRun) && nextRun.status !== "active" && nextRun.mission.completed) {
+      const missionXp = missionById[nextRun.mission.missionId]?.xpReward ?? 0;
+      const xp = nextStats.xp + missionXp;
+      nextStats = { ...nextStats, xp, level: Math.floor(xp / 500) + 1 };
+    }
+    writeLocal(KEYS.stats, nextStats);
+    setRun(nextRun);
+    if (mode === "survival" && isCampaignRun(nextRun)) {
+      const data = loadGameData();
+      const opponent = updateOpponentMastery(data.opponentMastery[scenario.botId], resolved);
+      if (nextRun.status === "active") {
+        saveGameData({
+          ...data,
+          activeCampaignRun: nextRun,
+          opponentMastery: { ...data.opponentMastery, [scenario.botId]: opponent },
+        });
+      } else {
+        const saved = saveFinishedCampaignRun(nextRun);
+        saveGameData({
+          ...saved,
+          opponentMastery: { ...saved.opponentMastery, [scenario.botId]: opponent },
+        });
+      }
     }
     const stages = buildRunoutStages(scenario, resolved);
     const stageDelay = settings.reducedMotion || settings.animationSpeed === "off"
@@ -184,31 +286,124 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
     return () => window.clearTimeout(id);
   }, [act, isResolving, pendingResult, result, scenario.availableActions, settings.timer, timer]);
 
+  const finishChallenge = () => {
+    if (mode !== "daily" && mode !== "weekly") return;
+    const data = loadGameData();
+    const summary = challengeSummary({
+      reviews: challengeReviews,
+      startingBankroll: defaultRun.startingBankroll,
+      endingBankroll: run.bankroll,
+      targetBankroll: defaultRun.startingBankroll * 2,
+      decisionTimes: challengeDecisionTimes,
+    });
+    const completedAt = new Date().toISOString();
+    if (mode === "daily") {
+      const challenge = createDailyChallenge();
+      const official = canSaveOfficialDaily(data.dailyResults, challenge.date);
+      const challengeResult: DailyChallengeResult = {
+        id: `${challenge.id}-${official ? "official" : `practice-${Date.now()}`}`,
+        challengeId: challenge.id,
+        challengeType: "daily",
+        date: challenge.date,
+        seed: challenge.seed,
+        official,
+        masteryScore: summary.mastery.total,
+        accuracy: summary.accuracy,
+        endingBankroll: run.bankroll,
+        bestStreak: summary.bestStreak,
+        averageDecisionTime: summary.averageDecisionTime,
+        grade: summary.grade,
+        completedAt,
+      };
+      saveGameData({
+        ...data,
+        dailyResults: [...data.dailyResults, challengeResult],
+        lastChallengeResult: challengeResult,
+        leaderboardEntries: official ? [...data.leaderboardEntries, {
+          id: challengeResult.id,
+          category: "daily",
+          period: challenge.date,
+          displayName: "You",
+          masteryScore: challengeResult.masteryScore,
+          accuracy: challengeResult.accuracy,
+          endingBankroll: challengeResult.endingBankroll,
+          bestStreak: challengeResult.bestStreak,
+          averageDecisionTime: challengeResult.averageDecisionTime,
+          grade: challengeResult.grade,
+          isCurrentPlayer: true,
+          createdAt: completedAt,
+        }] : data.leaderboardEntries,
+      });
+    } else {
+      const challenge = createWeeklyChallenge();
+      const official = canSaveOfficialWeekly(data.weeklyResults, challenge.week);
+      const challengeResult: WeeklyChallengeResult = {
+        id: `${challenge.id}-${official ? "official" : `practice-${Date.now()}`}`,
+        challengeId: challenge.id,
+        challengeType: "weekly",
+        week: challenge.week,
+        seed: challenge.seed,
+        official,
+        masteryScore: summary.mastery.total,
+        accuracy: summary.accuracy,
+        endingBankroll: run.bankroll,
+        bestStreak: summary.bestStreak,
+        averageDecisionTime: summary.averageDecisionTime,
+        grade: summary.grade,
+        completedAt,
+      };
+      saveGameData({
+        ...data,
+        weeklyResults: [...data.weeklyResults, challengeResult],
+        lastChallengeResult: challengeResult,
+        leaderboardEntries: official ? [...data.leaderboardEntries, {
+          id: challengeResult.id,
+          category: "weekly",
+          period: challenge.week,
+          displayName: "You",
+          masteryScore: challengeResult.masteryScore,
+          accuracy: challengeResult.accuracy,
+          endingBankroll: challengeResult.endingBankroll,
+          bestStreak: challengeResult.bestStreak,
+          averageDecisionTime: challengeResult.averageDecisionTime,
+          grade: challengeResult.grade,
+          isCurrentPlayer: true,
+          createdAt: completedAt,
+        }] : data.leaderboardEntries,
+      });
+    }
+    router.push("/challenge-results");
+  };
+
   const nextHand = () => {
     const completedResult = result ?? pendingResult;
-    if (mode === "daily") {
-      router.push("/");
+    if ((mode === "daily" || mode === "weekly") && sessionHand >= challengeHandLimit(mode)) {
+      finishChallenge();
       return;
     }
-    if (mode === "survival" && completedResult?.bankrollAfter === 0) {
-      finishRun();
+    if (mode === "survival" && isCampaignRun(run) && run.status !== "active") {
+      router.push("/results");
       return;
     }
     const nextNumber = mode === "survival" ? run.handNumber + 1 : sessionHand + 1;
     setSessionHand(nextNumber);
-    let nextDifficulty = run.difficulty;
+    const nextDifficulty = run.difficulty;
     if (mode === "survival") {
-      nextDifficulty = nextNumber >= 16 ? "Advanced" : nextNumber >= 7 ? "Intermediate" : run.difficulty;
       const nextRun = { ...run, handNumber: nextNumber, difficulty: nextDifficulty };
       setRun(nextRun);
-      writeLocal(KEYS.run, nextRun);
+      if (isCampaignRun(nextRun)) saveActiveCampaignRun(nextRun);
     }
-    const nextSeed = freshSeed(mode, nextNumber);
+    const baseChallengeSeed = challengeSeed(mode);
+    const nextSeed = isCampaignRun(run)
+      ? `${run.seed}:hand:${nextNumber}`
+      : baseChallengeSeed
+        ? `${baseChallengeSeed}:hand:${nextNumber}`
+        : freshSeed(mode, nextNumber);
     setSeed(nextSeed);
     setHand(createRandomHand(nextSeed, {
       bankroll: mode === "practice" ? 10_000 : (completedResult?.bankrollAfter ?? run.bankroll),
-      difficulty: filters.difficulty ?? nextDifficulty,
-      botId: filters.botId,
+      difficulty: filters.difficulty ?? (mode === "weekly" ? "Advanced" : mode === "daily" ? "Intermediate" : nextDifficulty),
+      botId: opponentForRun(run, nextSeed, filters.botId),
       startStreet: filters.street,
       category: filters.category,
     }));
@@ -223,8 +418,14 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
   };
 
   const finishRun = () => {
-    writeLocal(KEYS.lastRun, { ...run, active: false, endedAt: new Date().toISOString() });
-    writeLocal(KEYS.run, { ...defaultRun });
+    if (mode === "survival" && isCampaignRun(run)) {
+      if (run.status === "active" && !window.confirm("Abandon this campaign run? This attempt will be recorded.")) return;
+      const finished = run.status === "active" ? finalizeCampaignRun(run, "abandoned") : run;
+      saveFinishedCampaignRun(finished);
+      writeLocal(KEYS.lastRun, finished);
+    } else {
+      writeLocal(KEYS.lastRun, { ...run, active: false, endedAt: new Date().toISOString() });
+    }
     router.push("/results");
   };
 
@@ -236,6 +437,7 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
   const resetProgress = () => {
     if (!window.confirm("Reset all Fold or Shove progress on this device?")) return;
     Object.values(KEYS).forEach((key) => window.localStorage.removeItem(key));
+    window.localStorage.removeItem(GAME_DATA_KEY);
     setRun(defaultRun);
     setSettings(defaultSettings);
     const resetSeed = freshSeed(mode, 1);
@@ -255,7 +457,9 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
       <div className="game-topbar">
         <div className="run-metric bankroll"><span>{mode === "practice" ? "Practice stack" : "Bankroll"}</span><strong>${(mode === "practice" ? 10_000 : run.bankroll).toLocaleString()}</strong></div>
         <div className="run-stats">
-          <span>HAND <b>{mode === "daily" ? "DAILY" : String(mode === "survival" ? run.handNumber : sessionHand).padStart(2, "0")}</b></span>
+          <span>HAND <b>{mode === "daily" || mode === "weekly"
+            ? `${sessionHand}/${challengeHandLimit(mode)}`
+            : String(mode === "survival" ? run.handNumber : sessionHand).padStart(2, "0")}</b></span>
           <span>STREAK <b>{run.streak}</b></span>
           <span>ACCURACY <b>{accuracy}%</b></span>
           <span>LEVEL <b>{run.difficulty}</b></span>
@@ -266,6 +470,7 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
           {mode === "survival" && <button className="quit-btn" onClick={finishRun}>Quit run</button>}
         </div>
       </div>
+      {mode === "survival" && isCampaignRun(run) && <RunObjective run={run} />}
       <div className="game-content">
         <aside className="intel-panel">
           <span className="eyebrow">Opponent intel</span>
@@ -320,7 +525,12 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
                 <div><span>HAND COMPLETE</span><strong>{runoutStatus}</strong><small>The final board and opponent cards stay visible until you’re ready.</small></div>
                 <div className="showdown-actions">
                   <button className="btn secondary" data-testid="review-decision" onClick={() => { setResult(pendingResult); setPendingResult(null); }}>Review decision</button>
-                  <button className="btn primary" data-testid="next-hand-direct" onClick={nextHand}>Next hand →</button>
+                  <button className="btn primary" data-testid="next-hand-direct" onClick={nextHand}>
+                    {(isCampaignRun(run) && run.status !== "active")
+                      || ((mode === "daily" || mode === "weekly") && sessionHand >= challengeHandLimit(mode))
+                      ? "View results →"
+                      : "Next hand →"}
+                  </button>
                 </div>
               </div>
             ) : (

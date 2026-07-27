@@ -16,7 +16,7 @@ export type HandCategory =
 export type PokerStreet = "preflop" | "flop" | "turn" | "river";
 export type PlayerAction = "fold" | "check" | "call" | "raise" | "all-in";
 export type DecisionRating = "Optimal" | "Strong" | "Acceptable" | "Questionable" | "Poor";
-export type Difficulty = "Beginner" | "Intermediate" | "Advanced";
+export type Difficulty = "Beginner" | "Intermediate" | "Advanced" | "Expert";
 export type OpponentKind = "rock" | "maniac" | "station" | "grinder" | "trapper";
 
 export interface HandValue {
@@ -90,6 +90,7 @@ export interface DecisionEvaluation {
   concepts: string[];
   requiredEquity: number;
   estimatedEquity: number;
+  strategicallyValid: boolean;
 }
 
 export interface StreetDecisionReview {
@@ -136,10 +137,13 @@ export interface RunState {
 
 export interface PlayerStatistics {
   totalHands: number;
+  totalDecisions: number;
   correctDecisions: number;
   bankrollHighScore: number;
   longestStreak: number;
   optimalDecisions: number;
+  strongDecisions: number;
+  acceptableDecisions: number;
   questionableDecisions: number;
   poorDecisions: number;
   byStreet: Record<PokerStreet, { played: number; correct: number }>;

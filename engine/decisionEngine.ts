@@ -1,4 +1,5 @@
 import type { DecisionEvaluation, DecisionRating, PlayerAction, Scenario } from "@/types/poker";
+import { isStrategicallyValid } from "./scoring";
 
 export function ratingForScore(score: number): DecisionRating {
   if (score >= 90) return "Optimal";
@@ -35,5 +36,6 @@ export function evaluateDecision(scenario: Scenario, selectedAction: PlayerActio
     concepts: scenario.concepts,
     requiredEquity: scenarioRequiredEquity(scenario),
     estimatedEquity: scenario.equity,
+    strategicallyValid: isStrategicallyValid(score, scenario.actionScores),
   };
 }

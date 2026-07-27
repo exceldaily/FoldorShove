@@ -17,7 +17,7 @@ export default function Home() {
           <h2>Every street. Every decision.<br /><em>Protect your stack.</em></h2>
           <p>Pull up a chair for a fresh shuffled deal. Read the range, price each call, and play the hand from preflop through the river.</p>
           <div className="hero-actions">
-            <Link className="btn primary large" href="/play">Take a seat <span>→</span></Link>
+            <Link className="btn primary large" href="/campaign">Start the climb <span>→</span></Link>
             <Link className="btn ghost large" href="/practice">Practice mode</Link>
           </div>
           <small>Members play with virtual chips. No account or real money.</small>
@@ -47,8 +47,8 @@ export default function Home() {
       <section className="mode-strip">
         <Link href="/daily" className="daily-card">
           <span className="calendar-icon">26<small>JUL</small></span>
-          <div><span className="eyebrow">Daily hand</span><h2>One full deal. Same for everyone.</h2><p>A seeded four-street hand refreshes every calendar day.</p></div>
-          <b>Play today’s hand →</b>
+          <div><span className="eyebrow">Daily challenge</span><h2>Ten seeded hands. Same for everyone.</h2><p>One official mastery score each local calendar day.</p></div>
+          <b>Play today’s challenge →</b>
         </Link>
         <HomeStats />
       </section>

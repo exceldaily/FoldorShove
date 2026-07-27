@@ -43,7 +43,7 @@ export function PracticeMode() {
         <div className="filter-group">
           <label htmlFor="difficulty">Difficulty</label>
           <select id="difficulty" value={difficulty} onChange={(event) => setDifficulty(event.target.value as Difficulty | "")}>
-            <option value="">Any difficulty</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+            <option value="">Any difficulty</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Expert</option>
           </select>
         </div>
         <div className="topic-grid random-deal-features" aria-label="Random deal features">
