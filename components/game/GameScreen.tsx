@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PokerTable } from "./PokerTable";
 import { RunObjective } from "./RunObjective";
+import { OpponentPortrait } from "./OpponentPortrait";
 import { DecisionResult } from "@/components/results/DecisionResult";
 import { SettingsPanel } from "./SettingsPanel";
 import { Tutorial } from "./Tutorial";
@@ -475,7 +476,7 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
         <aside className="intel-panel">
           <span className="eyebrow">Opponent intel</span>
           <div className="bot-card">
-            <div className="avatar large">{bot.initials}</div>
+            <OpponentPortrait bot={bot} large />
             <h2>{bot.name}</h2>
             <p>{bot.description}</p>
             <div className="trait"><span>Aggression</span><i><b style={{ width: `${bot.aggression}%` }} /></i><em>{bot.aggression}</em></div>

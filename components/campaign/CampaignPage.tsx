@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { botById } from "@/data/botProfiles";
@@ -80,7 +81,12 @@ export function CampaignPage() {
                   </div>
                 </header>
                 <div className="campaign-opponents" aria-label="Available opponents">
-                  {table.opponents.map((id) => <span title={botById[id].name} key={id}>{botById[id].initials}</span>)}
+                  {table.opponents.map((id) => (
+                    <span title={botById[id].name} key={id}>
+                      <Image alt="" height={68} src={botById[id].portrait} unoptimized width={68} />
+                      <b>{botById[id].initials}</b>
+                    </span>
+                  ))}
                 </div>
                 <div className="campaign-requirements">
                   <div><span>STARTING STACK</span><strong>{money(table.startingBankroll)}</strong></div>

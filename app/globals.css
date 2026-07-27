@@ -194,6 +194,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .bot-card { border-bottom: 1px solid var(--line); padding: 24px 0; }
 .avatar { align-items: center; background: #7f413a; border: 2px solid rgba(255,255,255,.12); border-radius: 50%; display: flex; font-size: .58rem; font-weight: 900; height: 35px; justify-content: center; width: 35px; }
 .avatar.large { font-size: .72rem; height: 52px; width: 52px; }
+.opponent-portrait { box-shadow: 0 4px 14px rgba(0,0,0,.34); flex: 0 0 auto; overflow: hidden; position: relative; }
+.opponent-portrait img { height: 100%; object-fit: cover; width: 100%; }
+.opponent-portrait > span { display: none; }
 .bot-card h2 { font-size: 1.05rem; margin: 12px 0 5px; }
 .bot-card p { color: var(--muted); font-size: .71rem; line-height: 1.5; margin: 0 0 19px; }
 .trait { align-items: center; display: grid; gap: 7px; grid-template-columns: 65px 1fr 22px; margin-top: 10px; }
@@ -228,6 +231,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .opponent-seat > div:nth-child(2) { display: flex; flex-direction: column; font-size: .6rem; }
 .opponent-seat > div:nth-child(2) span { color: #93a69d; margin-top: 2px; }
 .opponent-seat .mini { margin-left: 7px; transform: rotate(2deg); }
+.opponent-hand-area { align-items: center; display: flex; flex-direction: column; min-height: 75px; position: relative; }
+.opponent-wager {
+  align-items: center;
+  background: rgba(12,17,14,.92);
+  border: 1px solid rgba(227,172,86,.32);
+  border-radius: 18px;
+  box-shadow: 0 5px 16px rgba(0,0,0,.32);
+  display: flex;
+  gap: 7px;
+  margin: -3px 0 0 7px;
+  padding: 4px 9px 4px 5px;
+  position: relative;
+  z-index: 3;
+}
+.opponent-wager > span:last-child { align-items: baseline; display: flex; gap: 5px; }
+.opponent-wager small { color: var(--amber); font-size: .43rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.opponent-wager strong { color: white; font-size: .61rem; }
+.wager-chip-stack { display: block; height: 19px; position: relative; width: 21px; }
+.wager-chip-stack i {
+  background: repeating-conic-gradient(#f0d49e 0 10deg, #8e3f38 10deg 35deg);
+  border: 2px solid #d7b76f;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #7d3733, 0 1px 2px rgba(0,0,0,.5);
+  height: 15px;
+  position: absolute;
+  width: 15px;
+}
+.wager-chip-stack i:nth-child(1) { left: 1px; top: 4px; }
+.wager-chip-stack i:nth-child(2) { left: 4px; top: 2px; }
+.wager-chip-stack i:nth-child(3) { left: 7px; top: 0; }
 .player-seat { flex-direction: column; }
 .player-seat .hole-cards { margin-top: -22px; }
 .player-seat .playing-card:first-child { transform: rotate(-4deg) translateY(2px); }
@@ -505,6 +538,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .bot-card { align-items: center; border: 0; display: flex; gap: 10px; padding: 0; }
   .bot-card h2 { font-size: .72rem; margin: 0; }
   .table-wrap { min-height: 390px; padding: 8px 8px 0; }
+  .opponent-hand-area { min-height: 70px; }
+  .opponent-wager { margin-top: -5px; }
   .table-felt { border-width: 9px; margin-top: -4px; max-height: 270px; width: 100%; }
   .playing-card { height: 64px; width: 45px; }
   .community-cards { gap: 3px; }
@@ -633,6 +668,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   margin-left: -7px;
   width: 34px;
 }
+.campaign-opponents span { overflow: hidden; position: relative; }
+.campaign-opponents span img { height: 100%; object-fit: cover; width: 100%; }
+.campaign-opponents span b { display: none; }
 .campaign-opponents span:first-child { margin-left: 0; }
 .campaign-requirements { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
 .campaign-requirements div { border-left: 1px solid var(--line); padding-left: 12px; }

@@ -1,4 +1,5 @@
 import { PlayingCard } from "@/components/poker/PlayingCard";
+import { OpponentPortrait } from "@/components/game/OpponentPortrait";
 import { botById } from "@/data/botProfiles";
 import type { Card, PokerStreet, Scenario } from "@/types/poker";
 
@@ -12,14 +13,27 @@ export function PokerTable({ scenario, displayBoard, displayStreet, revealedOppo
   status: string | null;
 }) {
   const bot = botById[scenario.botId];
+  const opponentWager = [...scenario.history].reverse().find((action) =>
+    action.actor === "Opponent"
+    && action.street === scenario.street
+    && Boolean(action.amount)
+  );
   return (
     <section className="table-wrap" aria-label="Poker table">
       <div className="opponent-seat">
-        <div className="avatar">{bot.initials}</div>
+        <OpponentPortrait bot={bot} />
         <div><strong>{bot.name}</strong><span>{money(scenario.opponentStack)}</span></div>
-        <div className={`hole-cards mini ${revealedOpponentCards ? "opponent-reveal" : ""}`}>
-          <PlayingCard card={revealedOpponentCards?.[0]} hidden={!revealedOpponentCards} small />
-          <PlayingCard card={revealedOpponentCards?.[1]} hidden={!revealedOpponentCards} small />
+        <div className="opponent-hand-area">
+          <div className={`hole-cards mini ${revealedOpponentCards ? "opponent-reveal" : ""}`}>
+            <PlayingCard card={revealedOpponentCards?.[0]} hidden={!revealedOpponentCards} small />
+            <PlayingCard card={revealedOpponentCards?.[1]} hidden={!revealedOpponentCards} small />
+          </div>
+          {opponentWager?.amount && (
+            <div className="opponent-wager" aria-label={`Opponent ${opponentWager.action}, ${money(opponentWager.amount)}`}>
+              <span className="wager-chip-stack" aria-hidden="true"><i /><i /><i /></span>
+              <span><small>{opponentWager.action}</small><strong>{money(opponentWager.amount)}</strong></span>
+            </div>
+          )}
         </div>
       </div>
       <div className="table-felt">

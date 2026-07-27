@@ -37,6 +37,7 @@ export interface BotProfile {
   id: OpponentKind;
   name: string;
   initials: string;
+  portrait: string;
   description: string;
   aggression: number;
   bluffFrequency: number;
