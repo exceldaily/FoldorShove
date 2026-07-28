@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -19,8 +20,11 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <Link className="brand" href="/" aria-label="Fold or Shove home">
-        <span className="brand-mark">F<span>/</span>S</span>
-        <span>FOLD <em>OR</em> SHOVE</span>
+        <Image className="brand-logo" alt="" height={46} src="/brand/fold-or-shove-mark.webp" unoptimized width={46} />
+        <span className="brand-wordmark">
+          <strong>FOLD <em>OR</em> SHOVE</strong>
+          <small>Decision Poker</small>
+        </span>
       </Link>
       <button className="mobile-menu-button" aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen((value) => !value)}>
         <span /><span /><span /><em>Menu</em>

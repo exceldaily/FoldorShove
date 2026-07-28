@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HomeStats } from "@/components/stats/HomeStats";
+import { botProfiles } from "@/data/botProfiles";
 
 const board = ["A\u2665", "K\u2660", "7\u2663", "4\u2666", "2\u2660"];
+const opponentLabels = ["The Nit", "The Wildcard", "The Sticky One", "The Pro", "The Ambush"];
 
 export default function Home() {
   return (
@@ -20,11 +22,7 @@ export default function Home() {
 
         <div className="hero-copy championship-copy">
           <div className="series-lockup">
-            <div className="series-seal" aria-hidden="true">
-              <span>2026</span>
-              <strong>F/S</strong>
-              <small>Series</small>
-            </div>
+            <Image className="hero-brand-logo" alt="Fold or Shove emblem" height={112} priority src="/brand/fold-or-shove-mark.webp" unoptimized width={112} />
             <div>
               <span>Official decision training game</span>
               <strong>Fold or Shove</strong>
@@ -93,6 +91,13 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="home-feature-rail" aria-label="Training features">
+        <div><i>01</i><span><strong>Fresh deals</strong><small>Randomly generated hands</small></span></div>
+        <div><i>02</i><span><strong>Every street</strong><small>Action from preflop to river</small></span></div>
+        <div><i>03</i><span><strong>Five opponents</strong><small>Distinct player personalities</small></span></div>
+        <div><i>04</i><span><strong>Full review</strong><small>Every decision explained</small></span></div>
+      </section>
+
       <section className="mode-strip">
         <Link href="/daily" className="daily-card">
           <span className="calendar-icon">26<small>JUL</small></span>
@@ -100,6 +105,35 @@ export default function Home() {
           <b>Play today&apos;s challenge &rarr;</b>
         </Link>
         <HomeStats />
+      </section>
+
+      <section className="home-opponents">
+        <div className="opponents-heading">
+          <div>
+            <span className="eyebrow">Know the field</span>
+            <h2>Five opponents.<br />Five different problems.</h2>
+          </div>
+          <div>
+            <p>Learn to adjust when the player across the felt changes. Each opponent has their own ranges, pressure points, and betting personality.</p>
+            <Link href="/campaign">Take your seat <span>&rarr;</span></Link>
+          </div>
+        </div>
+        <div className="home-opponent-grid">
+          {botProfiles.map((bot, index) => (
+            <article className={`home-opponent-card opponent-${bot.id}`} key={bot.id}>
+              <div className="opponent-photo-wrap">
+                <Image alt={`${bot.name} poker opponent`} height={320} src={bot.portrait} unoptimized width={320} />
+                <span>{String(index + 1).padStart(2, "0")}</span>
+              </div>
+              <div>
+                <small>{opponentLabels[index]}</small>
+                <h3>{bot.name}</h3>
+                <p>{bot.description}</p>
+                <footer><span>Aggression <b>{bot.aggression}</b></span><span>Tightness <b>{bot.tightness}</b></span></footer>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="how-section">
@@ -119,7 +153,7 @@ export default function Home() {
       </section>
 
       <footer className="site-footer">
-        <span>FOLD / SHOVE</span>
+        <span className="footer-brand"><Image alt="" height={38} src="/brand/fold-or-shove-mark.webp" unoptimized width={38} />FOLD / SHOVE</span>
         <p>Virtual chips only. Built for poker education&mdash;no deposits, prizes, or real-money play.</p>
         <Link href="/how-to-play">How it works &rarr;</Link>
       </footer>
