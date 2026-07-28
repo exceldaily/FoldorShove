@@ -10,6 +10,7 @@ import { SettingsPanel } from "./SettingsPanel";
 import { Tutorial } from "./Tutorial";
 import { botById } from "@/data/botProfiles";
 import { campaignTableById, campaignTables } from "@/data/campaignTables";
+import { tableTierByOrder } from "@/data/tableTiers";
 import { missionById } from "@/data/missions";
 import { buildRunoutStages } from "@/engine/runout";
 import { scenarioRequiredEquity } from "@/engine/decisionEngine";
@@ -98,6 +99,11 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
   const scenario = hand.scenario;
   const bot = botById[scenario.botId];
   const accuracy = calculateAccuracy(run.correct, run.decisions);
+  const campaignTable = isCampaignRun(run) ? campaignTableById[run.tableId] : undefined;
+  const tableTier = campaignTable?.order ?? (mode === "weekly" ? 4 : mode === "daily" ? 3 : mode === "practice" ? 2 : 1);
+  const tablePresentation = tableTierByOrder[tableTier];
+  const tableName = campaignTable?.name
+    ?? (mode === "weekly" ? "Weekly Feature Table" : mode === "daily" ? "Daily House Table" : mode === "practice" ? "Practice Lounge" : "Backyard Game");
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -454,7 +460,7 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
   };
 
   return (
-    <main className={`game-shell ${settings.reducedMotion || settings.animationSpeed === "off" ? "no-motion" : ""} ${settings.fourColorDeck ? "four-color" : ""}`}>
+    <main className={`game-shell table-room-tier-${tableTier} ${settings.reducedMotion || settings.animationSpeed === "off" ? "no-motion" : ""} ${settings.fourColorDeck ? "four-color" : ""}`}>
       <div className="game-topbar">
         <div className="run-metric bankroll"><span>{mode === "practice" ? "Practice stack" : "Bankroll"}</span><strong>${(mode === "practice" ? 10_000 : run.bankroll).toLocaleString()}</strong></div>
         <div className="run-stats">
@@ -500,6 +506,9 @@ export function GameScreen({ mode = "survival", filters = {} }: { mode?: Mode; f
             displayStreet={runoutStreet ?? scenario.street}
             revealedOpponentCards={revealedOpponentCards}
             status={runoutStatus}
+            tier={tableTier}
+            tableName={tableName}
+            tierLabel={tablePresentation.name}
           />
           <section className="decision-dock" aria-label="Choose your action">
             <div className="street-progress" aria-label="Hand progress">

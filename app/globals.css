@@ -2388,3 +2388,269 @@ body::before {
   .showdown-hold { align-items: stretch; flex-direction: column; gap: 10px; }
   .showdown-hold > .showdown-actions { display: grid; grid-template-columns: 1fr 1fr; }
 }
+
+/* Campaign table luxury progression */
+.table-tier-1 {
+  --tier-accent: #9f8465;
+  --tier-highlight: #d0b38b;
+  --tier-felt: radial-gradient(ellipse at 46% 42%, #2a6651 0%, #164a3b 62%, #11362c 100%);
+  --tier-rail: linear-gradient(150deg, #454641, #252824 54%, #3a3a35);
+  --tier-room: radial-gradient(circle at 50% 12%, rgba(208,179,139,.08), transparent 26%), linear-gradient(145deg, #161716, #0c1110 68%);
+  --tier-inlay: rgba(225,211,181,.12);
+  --tier-shadow: rgba(0,0,0,.32);
+}
+.table-tier-2 {
+  --tier-accent: #c98b46;
+  --tier-highlight: #f0c777;
+  --tier-felt: radial-gradient(ellipse at 48% 43%, #177361 0%, #0b5648 64%, #073c34 100%);
+  --tier-rail: repeating-linear-gradient(102deg, rgba(255,255,255,.07) 0 2px, transparent 2px 15px), linear-gradient(145deg, #9a6335, #4a2818 52%, #7f4b29);
+  --tier-room: radial-gradient(circle at 50% 12%, rgba(235,177,88,.13), transparent 28%), linear-gradient(145deg, #211711, #0d1817 68%);
+  --tier-inlay: rgba(241,201,121,.26);
+  --tier-shadow: rgba(82,44,19,.42);
+}
+.table-tier-3 {
+  --tier-accent: #d5a64f;
+  --tier-highlight: #ffe09a;
+  --tier-felt: radial-gradient(circle at 50% 50%, rgba(60,223,188,.11), transparent 48%), radial-gradient(ellipse at 48% 43%, #126b56 0%, #084c40 67%, #05342d 100%);
+  --tier-rail: repeating-linear-gradient(96deg, rgba(255,220,154,.08) 0 2px, transparent 2px 18px), linear-gradient(145deg, #6c3923, #27151a 52%, #542b1e);
+  --tier-room: radial-gradient(circle at 50% 8%, rgba(240,194,94,.17), transparent 29%), radial-gradient(circle at 10% 55%, rgba(182,45,100,.11), transparent 28%), linear-gradient(145deg, #231426, #0a1919 68%);
+  --tier-inlay: rgba(244,198,99,.42);
+  --tier-shadow: rgba(81,31,52,.5);
+}
+.table-tier-4 {
+  --tier-accent: #d9dde1;
+  --tier-highlight: #fff1cf;
+  --tier-felt: radial-gradient(circle at 50% 50%, rgba(95,239,213,.13), transparent 46%), radial-gradient(ellipse at 48% 43%, #0b725c 0%, #064b42 67%, #032f2d 100%);
+  --tier-rail: linear-gradient(115deg, rgba(255,255,255,.22), transparent 19% 76%, rgba(255,255,255,.14)), linear-gradient(145deg, #292b35, #070912 52%, #20212b);
+  --tier-room: radial-gradient(ellipse at 50% 3%, rgba(255,241,207,.2), transparent 31%), radial-gradient(circle at 88% 56%, rgba(57,217,201,.12), transparent 27%), linear-gradient(145deg, #181026, #07191d 68%);
+  --tier-inlay: rgba(223,232,232,.5);
+  --tier-shadow: rgba(44,225,201,.14);
+}
+.table-tier-5 {
+  --tier-accent: #f3c75e;
+  --tier-highlight: #fff3c6;
+  --tier-felt: radial-gradient(circle at 50% 50%, rgba(109,244,213,.17), transparent 45%), radial-gradient(ellipse at 48% 43%, #0d8065 0%, #075643 66%, #033b31 100%);
+  --tier-rail: linear-gradient(115deg, rgba(255,255,255,.25), transparent 18% 78%, rgba(255,255,255,.16)), linear-gradient(145deg, #f1cf72 0 9%, #21121e 12% 47%, #08080f 53% 86%, #cf9638 91%);
+  --tier-room: radial-gradient(ellipse at 50% 0, rgba(255,225,139,.26), transparent 30%), radial-gradient(circle at 15% 54%, rgba(223,62,113,.15), transparent 25%), radial-gradient(circle at 88% 54%, rgba(57,218,201,.16), transparent 25%), linear-gradient(145deg, #25132e, #061719 68%);
+  --tier-inlay: rgba(255,221,126,.72);
+  --tier-shadow: rgba(242,196,93,.24);
+}
+
+.campaign-table-card[class*="table-tier-"] {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--tier-accent) 12%, transparent), transparent 43%), linear-gradient(145deg, #1e172c, #09282a);
+  border-color: color-mix(in srgb, var(--tier-accent) 34%, transparent);
+  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--tier-accent) 45%, transparent);
+}
+.campaign-table-card.table-tier-3,
+.campaign-table-card.table-tier-4,
+.campaign-table-card.table-tier-5 {
+  box-shadow: inset 4px 0 0 var(--tier-accent), 0 8px 30px var(--tier-shadow);
+}
+.campaign-table-card.table-tier-5 {
+  border-color: rgba(243,199,94,.64);
+  box-shadow: inset 4px 0 0 #f3c75e, 0 0 22px rgba(243,199,94,.12), 0 14px 40px rgba(0,0,0,.35);
+}
+.campaign-table-card[class*="table-tier-"] header > div:first-child > span,
+.campaign-table-card[class*="table-tier-"] .table-emblem { color: var(--tier-highlight); }
+.campaign-table-card[class*="table-tier-"] .table-emblem {
+  border-color: color-mix(in srgb, var(--tier-accent) 62%, transparent);
+  box-shadow: inset 0 0 16px color-mix(in srgb, var(--tier-accent) 9%, transparent);
+}
+.campaign-table-showcase {
+  align-items: center;
+  display: grid;
+  gap: 7px 12px;
+  grid-template-columns: 116px minmax(112px, 1fr);
+  min-width: 260px;
+}
+.campaign-mini-table {
+  background: var(--tier-felt) padding-box, var(--tier-rail) border-box;
+  border: 6px solid transparent;
+  border-radius: 50% / 38%;
+  box-shadow: inset 0 0 18px rgba(0,0,0,.24), 0 6px 14px var(--tier-shadow);
+  grid-row: 1 / 3;
+  height: 58px;
+  position: relative;
+  width: 116px;
+}
+.campaign-mini-table::before {
+  border: 1px solid var(--tier-inlay);
+  border-radius: inherit;
+  content: "";
+  inset: 4px;
+  position: absolute;
+}
+.campaign-mini-table > b {
+  color: color-mix(in srgb, var(--tier-highlight) 36%, transparent);
+  font-family: "Arial Black", Arial, sans-serif;
+  font-size: .56rem;
+  left: 50%;
+  letter-spacing: .1em;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%) skew(-8deg);
+}
+.campaign-mini-table > i {
+  background: var(--tier-highlight);
+  border-radius: 50%;
+  box-shadow: 0 0 5px var(--tier-accent);
+  height: 3px;
+  opacity: .3;
+  position: absolute;
+  top: 5px;
+  width: 3px;
+}
+.campaign-mini-table > i:nth-child(1) { left: 20%; }
+.campaign-mini-table > i:nth-child(2) { left: 40%; }
+.campaign-mini-table > i:nth-child(3) { right: 40%; }
+.campaign-mini-table > i:nth-child(4) { right: 20%; }
+.table-tier-1 .campaign-mini-table > i { display: none; }
+.table-tier-4 .campaign-mini-table > i,
+.table-tier-5 .campaign-mini-table > i { opacity: 1; }
+.campaign-table-showcase > small {
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.campaign-table-showcase > small b {
+  color: var(--tier-highlight);
+  font-size: .61rem;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.campaign-table-showcase > small span {
+  color: var(--muted);
+  font-size: .52rem;
+  margin-top: 3px;
+}
+.campaign-table-showcase .campaign-opponents { align-self: start; }
+
+.premium-table {
+  background: var(--tier-room);
+  isolation: isolate;
+  overflow: hidden;
+}
+.premium-table::before {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tier-highlight) 12%, transparent), transparent 29%), repeating-linear-gradient(90deg, transparent 0 94px, color-mix(in srgb, var(--tier-accent) 5%, transparent) 94px 95px);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+.premium-table .table-room-sign {
+  left: 18px;
+  position: absolute;
+  top: 14px;
+  z-index: 4;
+}
+.premium-table .table-room-sign span,
+.premium-table .table-room-sign strong {
+  display: block;
+  text-transform: uppercase;
+}
+.premium-table .table-room-sign span {
+  color: var(--tier-accent);
+  font-family: "Courier New", monospace;
+  font-size: .47rem;
+  font-weight: 900;
+  letter-spacing: .11em;
+}
+.premium-table .table-room-sign strong {
+  color: #fff1cf;
+  font-size: .58rem;
+  letter-spacing: .06em;
+  margin-top: 3px;
+}
+.premium-table .table-felt {
+  background: var(--tier-felt) padding-box, var(--tier-rail) border-box;
+  border-color: transparent;
+  box-shadow: inset 0 0 70px rgba(0,0,0,.22), inset 0 0 0 2px var(--tier-inlay), 0 18px 46px var(--tier-shadow);
+}
+.premium-table .table-felt::before { border-color: var(--tier-inlay); }
+.premium-table.table-tier-3 .table-felt,
+.premium-table.table-tier-4 .table-felt,
+.premium-table.table-tier-5 .table-felt {
+  box-shadow: inset 0 0 80px rgba(0,0,0,.22), inset 0 0 0 2px var(--tier-inlay), 0 0 24px var(--tier-shadow), 0 20px 48px rgba(0,0,0,.38);
+}
+.table-appointments {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+.table-appointments i {
+  background: var(--tier-highlight);
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 50%;
+  box-shadow: 0 0 7px var(--tier-accent);
+  height: 5px;
+  opacity: .38;
+  position: absolute;
+  top: 7px;
+  width: 5px;
+}
+.table-appointments i:nth-child(1) { left: 14%; }
+.table-appointments i:nth-child(2) { left: 28%; }
+.table-appointments i:nth-child(3) { left: 42%; }
+.table-appointments i:nth-child(4) { right: 42%; }
+.table-appointments i:nth-child(5) { right: 28%; }
+.table-appointments i:nth-child(6) { right: 14%; }
+.premium-table.table-tier-1 .table-appointments i { display: none; }
+.premium-table.table-tier-4 .table-appointments i,
+.premium-table.table-tier-5 .table-appointments i {
+  box-shadow: 0 0 4px #fff7db, 0 0 12px var(--tier-highlight), 0 0 22px var(--tier-accent);
+  height: 6px;
+  opacity: 1;
+  width: 6px;
+}
+.felt-crest {
+  bottom: 23%;
+  color: color-mix(in srgb, var(--tier-highlight) 15%, transparent);
+  font-family: "Arial Black", Arial, sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.7rem);
+  font-style: italic;
+  left: 50%;
+  letter-spacing: -.08em;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%) skew(-8deg);
+}
+.premium-table.table-tier-1 .felt-crest { opacity: .28; }
+.premium-table.table-tier-5 .felt-crest {
+  color: rgba(255,226,145,.18);
+  text-shadow: 0 0 18px rgba(242,196,93,.18);
+}
+.game-shell.table-room-tier-3 .intel-panel,
+.game-shell.table-room-tier-3 .history-panel,
+.game-shell.table-room-tier-4 .intel-panel,
+.game-shell.table-room-tier-4 .history-panel,
+.game-shell.table-room-tier-5 .intel-panel,
+.game-shell.table-room-tier-5 .history-panel {
+  background: linear-gradient(180deg, #17152a, #0b1b1d);
+}
+.game-shell.table-room-tier-4 .game-topbar,
+.game-shell.table-room-tier-5 .game-topbar {
+  background: linear-gradient(90deg, rgba(216,62,112,.08), rgba(59,216,200,.08));
+}
+.game-shell.table-room-tier-5 .run-objective {
+  border-bottom-color: rgba(243,199,94,.42);
+  box-shadow: 0 6px 24px rgba(0,0,0,.2);
+}
+
+@media (max-width: 1080px) {
+  .campaign-table-showcase { grid-template-columns: 104px minmax(100px, 1fr); min-width: 226px; }
+  .campaign-mini-table { width: 104px; }
+}
+
+@media (max-width: 760px) {
+  .campaign-table-showcase {
+    grid-template-columns: 120px 1fr;
+    margin: 18px 0;
+    min-width: 0;
+  }
+  .campaign-mini-table { width: 120px; }
+  .campaign-table-showcase .campaign-opponents { margin: 0; }
+  .premium-table .table-room-sign { left: 10px; top: 8px; }
+  .premium-table .table-room-sign strong { max-width: 100px; }
+}

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { botById } from "@/data/botProfiles";
 import { campaignTableById, campaignTables } from "@/data/campaignTables";
+import { tableTierByOrder } from "@/data/tableTiers";
 import { createCampaignRun } from "@/engine/campaignEngine";
 import { loadGameData, saveGameData } from "@/lib/progressionStore";
 import type { PersistedGameData } from "@/types/progression";
@@ -66,10 +67,11 @@ export function CampaignPage() {
           const progress = data?.campaignProgress.tableProgress[table.id];
           const unlocked = data?.campaignProgress.unlockedTableIds.includes(table.id) ?? index === 0;
           const complete = data?.campaignProgress.completedTableIds.includes(table.id) ?? false;
+          const presentation = tableTierByOrder[table.order];
           return (
             <div className="campaign-stop" key={table.id}>
               {index > 0 && <div className={`path-rail ${unlocked ? "open" : ""}`}><i /></div>}
-              <article className={`campaign-table-card ${!unlocked ? "locked" : ""} ${complete ? "complete" : ""}`}>
+              <article className={`campaign-table-card table-tier-${table.order} ${!unlocked ? "locked" : ""} ${complete ? "complete" : ""}`}>
                 <header>
                   <div>
                     <span>{table.roomLabel}</span>
@@ -80,13 +82,20 @@ export function CampaignPage() {
                     {complete ? "✓" : unlocked ? String(table.order).padStart(2, "0") : "◆"}
                   </div>
                 </header>
-                <div className="campaign-opponents" aria-label="Available opponents">
-                  {table.opponents.map((id) => (
-                    <span title={botById[id].name} key={id}>
-                      <Image alt="" height={68} src={botById[id].portrait} unoptimized width={68} />
-                      <b>{botById[id].initials}</b>
-                    </span>
-                  ))}
+                <div className="campaign-table-showcase">
+                  <div className="campaign-mini-table" aria-hidden="true">
+                    <i /><i /><i /><i />
+                    <b>F/S</b>
+                  </div>
+                  <small><b>{presentation.name}</b><span>{presentation.material}</span></small>
+                  <div className="campaign-opponents" aria-label="Available opponents">
+                    {table.opponents.map((id) => (
+                      <span title={botById[id].name} key={id}>
+                        <Image alt="" height={68} src={botById[id].portrait} unoptimized width={68} />
+                        <b>{botById[id].initials}</b>
+                      </span>
+                    ))}
+                  </div>
                 </div>
                 <div className="campaign-requirements">
                   <div><span>STARTING STACK</span><strong>{money(table.startingBankroll)}</strong></div>

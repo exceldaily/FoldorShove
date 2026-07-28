@@ -5,21 +5,29 @@ import type { Card, PokerStreet, Scenario } from "@/types/poker";
 
 const money = (value: number) => `$${value.toLocaleString()}`;
 
-export function PokerTable({ scenario, displayBoard, displayStreet, revealedOpponentCards, status }: {
+export function PokerTable({ scenario, displayBoard, displayStreet, revealedOpponentCards, status, tier = 1, tableName = "House Table", tierLabel = "House Felt" }: {
   scenario: Scenario;
   displayBoard: Card[];
   displayStreet: PokerStreet;
   revealedOpponentCards: [Card, Card] | null;
   status: string | null;
+  tier?: number;
+  tableName?: string;
+  tierLabel?: string;
 }) {
   const bot = botById[scenario.botId];
+  const visualTier = Math.min(5, Math.max(1, tier));
   const opponentWager = [...scenario.history].reverse().find((action) =>
     action.actor === "Opponent"
     && action.street === scenario.street
     && Boolean(action.amount)
   );
   return (
-    <section className="table-wrap" aria-label="Poker table">
+    <section className={`table-wrap premium-table table-tier-${visualTier}`} aria-label={`${tableName} poker table`}>
+      <div className="table-room-sign">
+        <span>{tierLabel}</span>
+        <strong>{tableName}</strong>
+      </div>
       <div className="opponent-seat">
         <OpponentPortrait bot={bot} />
         <div><strong>{bot.name}</strong><span>{money(scenario.opponentStack)}</span></div>
@@ -37,6 +45,10 @@ export function PokerTable({ scenario, displayBoard, displayStreet, revealedOppo
         </div>
       </div>
       <div className="table-felt">
+        <div className="table-appointments" aria-hidden="true">
+          <i /><i /><i /><i /><i /><i />
+        </div>
+        <div className="felt-crest" aria-hidden="true"><span>F/S</span></div>
         <div className="street-label">{displayStreet.toUpperCase()} · {scenario.texture}</div>
         <div className="community-cards">
           {[0, 1, 2, 3, 4].map((index) => (
