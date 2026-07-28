@@ -1970,6 +1970,353 @@ body::before {
   50% { box-shadow: 0 0 0 8px rgba(185,120,61,.03), 0 0 16px rgba(185,120,61,.42); }
 }
 
+/* 1990s casino-lounge skin */
+:root {
+  --ink: #fff1cf;
+  --muted: #d5cab7;
+  --dim: #a99e92;
+  --bg: #0d0716;
+  --panel: #16152b;
+  --panel-2: #0b2b2b;
+  --line: rgba(70, 219, 203, .22);
+  --green: #0e5a49;
+  --green-2: #073e37;
+  --amber: #f2c45d;
+  --amber-2: #ffe09a;
+  --red: #dc3e70;
+  --blue: #3bd8c8;
+  --radius: 3px;
+}
+html { background: #0d0716; }
+body {
+  background:
+    radial-gradient(circle at 13% 8%, rgba(216, 62, 112, .12), transparent 26%),
+    radial-gradient(circle at 86% 18%, rgba(55, 217, 201, .1), transparent 28%),
+    linear-gradient(135deg, #160d25, #07191c 58%, #0d0716);
+  color: var(--ink);
+  font-family: "Trebuchet MS", Verdana, Arial, sans-serif;
+}
+body::before {
+  background-image:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px),
+    radial-gradient(circle, rgba(70, 219, 203, .07) 0 1px, transparent 1.5px);
+  background-size: 100% 4px, 23px 23px;
+  mix-blend-mode: screen;
+  opacity: .24;
+}
+.btn {
+  font-family: "Arial Black", "Trebuchet MS", Arial, sans-serif;
+  letter-spacing: .075em;
+}
+.site-header {
+  background:
+    linear-gradient(90deg, rgba(216,62,112,.09), transparent 30%, rgba(56,217,201,.08)),
+    linear-gradient(180deg, rgba(23,13,39,.98), rgba(8,27,29,.99));
+  border-bottom-color: rgba(58, 218, 201, .5);
+  box-shadow: 0 5px 0 rgba(217,61,112,.12), 0 12px 28px rgba(0,0,0,.45);
+}
+.brand-logo, .hero-brand-logo, .footer-brand img {
+  filter: saturate(1.15) brightness(1.08) drop-shadow(0 0 12px rgba(58,218,201,.16));
+}
+.brand-wordmark strong {
+  color: #fff1cf;
+  font-family: "Arial Black", "Trebuchet MS", Arial, sans-serif;
+  letter-spacing: .055em;
+}
+.brand-wordmark em { color: #f2c45d; }
+.brand-wordmark small { color: #40d9ca; }
+.site-header nav a {
+  color: #e1d9c8;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: 700;
+}
+.site-header nav a:hover,
+.site-header nav a.active {
+  background: rgba(216,62,112,.16);
+  box-shadow: inset 0 -3px #3bd8c8;
+  color: #fff1cf;
+}
+.retro90-home {
+  background:
+    radial-gradient(circle at 78% 4%, rgba(57,218,201,.12), transparent 30%),
+    radial-gradient(circle at 20% 34%, rgba(220,62,112,.11), transparent 31%),
+    #0d0716;
+}
+.retro90-home .championship-ribbon {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 46px),
+    linear-gradient(90deg, #3e1741, #7c214b 50%, #16454a);
+  border-color: #f2c45d;
+  color: #fff1cf;
+  box-shadow: 0 5px 0 #090717, 0 0 24px rgba(216,62,112,.18);
+}
+.retro90-home .championship-ribbon b { color: #ffe28e; }
+.retro90-home .championship-ribbon em { color: #8ff3e9; }
+.retro90-home .championship-hero {
+  background:
+    linear-gradient(180deg, rgba(9,9,27,.03) 0 69%, rgba(27,7,31,.72) 69%),
+    repeating-linear-gradient(90deg, transparent 0 88px, rgba(65,218,203,.045) 88px 90px),
+    radial-gradient(ellipse at 72% 16%, rgba(52,215,201,.19), transparent 27%),
+    radial-gradient(ellipse at 28% 20%, rgba(223,58,111,.18), transparent 25%),
+    linear-gradient(135deg, #17162f, #071c20 57%, #170b22);
+  border-bottom-color: #d83e70;
+}
+.retro90-home .championship-hero::before {
+  background:
+    repeating-linear-gradient(90deg, rgba(61,218,201,.11) 0 2px, rgba(18,9,30,.08) 2px 88px),
+    linear-gradient(#26122d, #10091c);
+  box-shadow: inset 0 2px rgba(242,196,93,.18), inset 0 8px 18px rgba(0,0,0,.46);
+}
+.retro90-home .championship-hero::after {
+  background: linear-gradient(90deg, #3bd8c8, #f2c45d 48%, #dc3e70);
+  box-shadow: 0 0 18px rgba(58,217,201,.25);
+}
+.retro90-home .arena-grid {
+  background-image:
+    radial-gradient(circle, rgba(72,222,208,.085) 1px, transparent 1px),
+    linear-gradient(45deg, transparent 47%, rgba(232,64,120,.045) 48% 52%, transparent 53%);
+}
+.retro90-home .arena-spotlight {
+  background: linear-gradient(180deg, rgba(85,230,215,.14), transparent 72%);
+}
+.retro90-home .room-smoke {
+  background:
+    radial-gradient(ellipse at 36% 55%, rgba(87,224,211,.11), transparent 39%),
+    radial-gradient(ellipse at 70% 35%, rgba(230,83,133,.09), transparent 33%);
+}
+.retro90-home .series-lockup > div:last-child > span,
+.retro90-home .broadcast-status { color: #86eadf; }
+.retro90-home .series-lockup > div:last-child > strong {
+  color: #fff1cf;
+  font-family: "Arial Black", "Cooper Black", "Trebuchet MS", sans-serif;
+  font-size: 1.48rem;
+  letter-spacing: .025em;
+  text-shadow: 3px 3px 0 #79244f;
+}
+.retro90-home .series-lockup > div:last-child > small { color: #f4c75f; }
+.retro90-home .broadcast-status i {
+  background: #ef477d;
+  box-shadow: 0 0 0 5px rgba(239,71,125,.14), 0 0 15px rgba(239,71,125,.5);
+}
+.retro90-home .broadcast-status em {
+  background: #762048;
+  border-color: rgba(255,224,139,.52);
+  color: #fff0c9;
+}
+.retro90-home .championship-copy h1 {
+  color: #fff2d4;
+  font-family: "Cooper Black", "Arial Black", "Bookman Old Style", Georgia, serif;
+  font-weight: 900;
+  letter-spacing: -.045em;
+  line-height: .94;
+  text-shadow: 3px 3px 0 #651c4a, 6px 6px 0 rgba(5,43,44,.9), 0 16px 34px rgba(0,0,0,.55);
+}
+.retro90-home .championship-copy h1 span {
+  background: none;
+  color: #f3c65e;
+  font-family: "Cooper Black", "Arial Black", "Bookman Old Style", Georgia, serif;
+  font-style: italic;
+  -webkit-text-stroke: .6px #522040;
+  text-shadow: 3px 3px 0 #d63b70, 6px 6px 0 #073e3b, 0 13px 24px rgba(0,0,0,.4);
+}
+.retro90-home .championship-copy > p {
+  color: #e1d9c7;
+  font-family: "Trebuchet MS", Verdana, Arial, sans-serif;
+  font-size: 1.04rem;
+  line-height: 1.7;
+  text-shadow: 0 2px 4px rgba(0,0,0,.6);
+}
+.retro90-home .championship-copy .btn.primary {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.2), transparent 44%),
+    linear-gradient(#f5cf70, #d89732);
+  border-color: #ffe3a1;
+  box-shadow: inset 0 1px rgba(255,255,255,.42), 0 5px 0 #762349, 0 13px 30px rgba(0,0,0,.35);
+  color: #1b1025;
+}
+.retro90-home .championship-copy .btn.ghost {
+  background: rgba(18,47,48,.82);
+  border-color: rgba(63,220,206,.56);
+  color: #fff0d0;
+  box-shadow: 0 4px 0 rgba(5,23,27,.8);
+}
+.retro90-home .championship-copy .btn:hover { filter: brightness(1.1) saturate(1.08); }
+.retro90-home .event-meta { border-color: rgba(65,220,205,.28); }
+.retro90-home .event-meta > div { border-color: rgba(239,71,125,.24); }
+.retro90-home .event-meta strong { color: #f2c45d; text-shadow: 2px 2px 0 #6a214b; }
+.retro90-home .event-meta span { color: #9eece4; }
+.retro90-home .stage-crown {
+  background: linear-gradient(90deg, #251536, #73224b 50%, #124147);
+  border-color: #f1c35c;
+  border-bottom-color: #dc3e70;
+}
+.retro90-home .stage-crown span,
+.retro90-home .stage-crown em { color: #91eee5; }
+.retro90-home .stage-crown strong {
+  color: #ffe29a;
+  font-family: "Arial Black", "Trebuchet MS", sans-serif;
+  text-shadow: 2px 2px 0 #752149;
+}
+.retro90-home .stage-lights i {
+  background: radial-gradient(circle, #fff4c6 0 20%, #f2c45d 24%, #b83b68 55%, transparent 58%);
+  filter: drop-shadow(0 3px 12px rgba(242,196,93,.74));
+}
+.retro90-home .championship-table-card {
+  background: linear-gradient(135deg, #dc3e70 0 8px, #10142b 8px calc(100% - 8px), #3bd8c8 calc(100% - 8px));
+  border-color: #f2c45d;
+  box-shadow: 0 35px 90px rgba(0,0,0,.64), 0 0 25px rgba(56,216,200,.12), inset 0 0 0 6px rgba(6,12,29,.65);
+}
+.retro90-home .championship-table-card .scenario-preview {
+  background: #08191b;
+  border-color: rgba(59,216,200,.3);
+}
+.retro90-home .championship-table-card .scenario-preview > header { color: #a6e8e0; }
+.retro90-home .championship-table-card .scenario-preview > header b { color: #f5c860; }
+.retro90-home .championship-table-card .mini-table {
+  background:
+    radial-gradient(ellipse at center, rgba(66,224,195,.2), transparent 56%),
+    linear-gradient(150deg, #116b56, #08493f 68%, #073630);
+  border-color: #353547;
+  box-shadow: inset 0 0 38px rgba(0,0,0,.3), inset 0 0 0 2px rgba(68,226,211,.15), 0 7px 20px rgba(0,0,0,.48);
+}
+.retro90-home .championship-table-card .mini-table::after { border-color: rgba(152,239,226,.23); }
+.retro90-home .championship-table-card .mini-opponent img { border-color: #f2c45d; filter: saturate(.9) contrast(1.05); }
+.retro90-home .championship-table-card .mini-opponent small { color: #9cebe2; }
+.retro90-home .championship-table-card .preview-pot { background: #b52f63; color: #fff0cb; }
+.retro90-home .championship-table-card .preview-decision button:last-child { background: linear-gradient(#f5ce70, #d99a38); }
+.retro90-home .broadcast-lower-third {
+  background: linear-gradient(90deg, #dc3e70 0 6px, #17162b 6px);
+  border-color: rgba(61,218,202,.33);
+}
+.retro90-home .broadcast-lower-third p { color: #d6d0c4; }
+.retro90-home .coverage-bar {
+  background: #0c1720;
+  border-color: rgba(64,219,204,.43);
+}
+.retro90-home .coverage-bar span { background: #a82d5e; color: #fff0cf; }
+.retro90-home .coverage-bar b { color: #f2c45d; }
+.retro90-home .coverage-bar em { color: #80d9d1; }
+.retro90-home .home-feature-rail {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 1px, transparent 1px 82px),
+    linear-gradient(90deg, #1c1230, #0d3a3b 52%, #24132d);
+  border-bottom-color: rgba(61,219,204,.37);
+}
+.retro90-home .home-feature-rail > div { border-color: rgba(237,70,125,.25); }
+.retro90-home .home-feature-rail i { color: #ef4b80; }
+.retro90-home .home-feature-rail strong { color: #fff0cf; }
+.retro90-home .home-feature-rail small { color: #83e1d8; }
+.retro90-home .daily-card,
+.retro90-home .home-stats {
+  background:
+    linear-gradient(135deg, rgba(220,62,112,.15), transparent 48%),
+    linear-gradient(145deg, #20152f, #092f32);
+  border-color: rgba(64,219,204,.34);
+}
+.retro90-home .daily-card::after,
+.retro90-home .home-stats::after { background: radial-gradient(circle, rgba(58,216,200,.17), transparent 68%); }
+.retro90-home .calendar-icon {
+  background: #492040;
+  border-color: rgba(245,199,95,.56);
+  color: #fff0cd;
+}
+.retro90-home .home-opponents {
+  background:
+    radial-gradient(circle at 79% 0, rgba(57,217,201,.13), transparent 34%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.014) 0 1px, transparent 1px 96px),
+    linear-gradient(180deg, #101326, #0d0716);
+  border-color: rgba(61,220,204,.26);
+}
+.retro90-home .home-opponents::before { background: linear-gradient(90deg, transparent, #3bd8c8, #f2c45d, #dc3e70, transparent); }
+.retro90-home .opponents-heading h2,
+.retro90-home .section-heading h2 {
+  color: #fff0d0;
+  font-family: "Cooper Black", "Arial Black", "Bookman Old Style", Georgia, serif;
+  font-weight: 900;
+  letter-spacing: -.03em;
+  text-shadow: 2px 2px 0 #702048;
+}
+.retro90-home .opponents-heading > div:last-child { border-color: rgba(62,219,204,.31); }
+.retro90-home .opponents-heading p { color: #d7d0c1; }
+.retro90-home .opponents-heading a { color: #f3c65e; }
+.retro90-home .home-opponent-card {
+  background: linear-gradient(160deg, #25162e, #0b3031);
+  border-color: rgba(61,220,204,.3);
+  box-shadow: 5px 5px 0 rgba(103,30,75,.4);
+}
+.retro90-home .home-opponent-card:hover { border-color: rgba(244,199,94,.75); }
+.retro90-home .opponent-photo-wrap img { filter: saturate(.92) contrast(1.06); }
+.retro90-home .home-opponent-card:hover .opponent-photo-wrap img { filter: saturate(1.08) contrast(1.08); }
+.retro90-home .opponent-photo-wrap::after { background: linear-gradient(180deg, transparent 43%, rgba(14,15,31,.36) 67%, #18152a 100%); }
+.retro90-home .opponent-photo-wrap > span { background: #b92f65; border-color: #f4c75f; color: #fff4d7; }
+.retro90-home .home-opponent-card small { color: #74dcd2; }
+.retro90-home .home-opponent-card p,
+.retro90-home .home-opponent-card footer span { color: #cfc8b9; }
+.retro90-home .home-opponent-card h3 {
+  color: #fff0cf;
+  font-family: "Arial Black", "Trebuchet MS", sans-serif;
+  letter-spacing: .015em;
+}
+.retro90-home .home-opponent-card footer { border-color: rgba(61,218,202,.2); }
+.retro90-home .home-opponent-card footer b { color: #f2c45d; }
+.retro90-home .how-section {
+  background:
+    radial-gradient(circle at 15% 16%, rgba(219,61,111,.11), transparent 28%),
+    linear-gradient(180deg, #0d0716, #0a272b);
+}
+.retro90-home .step-grid article {
+  background:
+    linear-gradient(145deg, rgba(219,61,111,.16), transparent 52%),
+    linear-gradient(150deg, #20142e, #092d30);
+  border-color: rgba(63,220,205,.3);
+  box-shadow: 5px 5px 0 rgba(90,26,69,.34);
+}
+.retro90-home .step-grid article::after { background: linear-gradient(90deg, #dc3e70, #f2c45d, #3bd8c8); }
+.retro90-home .step-grid span { color: #ef4b80; text-shadow: 2px 2px 0 #092f31; }
+.retro90-home .step-grid h3 {
+  color: #fff0cf;
+  font-family: "Arial Black", "Trebuchet MS", sans-serif;
+}
+.retro90-home .step-grid p,
+.retro90-home .section-heading p { color: #d2cbbc; }
+.retro90-home .principle-banner {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.023) 0 2px, transparent 2px 52px),
+    linear-gradient(100deg, #832550, #164c50 56%, #4c1d4a);
+  border-block-color: #f2c45d;
+  color: #fff1d1;
+  box-shadow: inset 0 8px 24px rgba(0,0,0,.22);
+}
+.retro90-home .principle-banner h2 {
+  color: #fff1cf;
+  font-family: "Cooper Black", "Arial Black", "Bookman Old Style", Georgia, serif;
+  font-weight: 900;
+  text-shadow: 2px 2px 0 #35142c;
+}
+.retro90-home .principle-banner p { border-color: rgba(255,238,191,.31); color: #d9f3ee; }
+.retro90-home .site-footer { color: #aaa6a5; }
+.retro90-home .site-footer > span { color: #fff0cf; }
+.retro90-home .site-footer a { color: #56dfd1; }
+.game-shell,
+.page-shell,
+.results-page,
+.campaign-page {
+  font-family: "Trebuchet MS", Verdana, Arial, sans-serif;
+}
+.game-shell {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(51,216,199,.14), transparent 40%),
+    #090a18;
+}
+.game-topbar,
+.intel-panel,
+.history-panel { background-color: #12172a; }
+.panel,
+.review-card,
+.settings-panel,
+.leaderboard-card,
+.challenge-hero { border-color: rgba(61,219,203,.24); }
+
 /* Visible street-by-street runout */
 .board-card-slot { perspective: 600px; }
 .board-card-slot.new-card .playing-card { animation: deal-community-card .48s cubic-bezier(.2,.78,.25,1); }

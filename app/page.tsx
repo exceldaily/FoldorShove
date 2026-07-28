@@ -8,7 +8,7 @@ const opponentLabels = ["The Nit", "The Wildcard", "The Sticky One", "The Pro", 
 
 export default function Home() {
   return (
-    <main className="home-page championship-home smokehouse-home">
+    <main className="home-page championship-home smokehouse-home retro90-home">
       <div className="championship-ribbon" aria-label="House game information">
         <span>Fold or Shove Social Club</span>
         <b>The backroom decision game</b>
@@ -26,13 +26,13 @@ export default function Home() {
           <div className="series-lockup">
             <Image className="hero-brand-logo" alt="Fold or Shove emblem" height={112} priority src="/brand/fold-or-shove-mark.webp" unoptimized width={112} />
             <div>
-              <span>Private games since MMXXVI</span>
+              <span>Old-school table &middot; New-school feedback</span>
               <strong>Fold or Shove</strong>
-              <small>The Backroom Poker Club</small>
+              <small>The Retro Poker Club</small>
             </div>
           </div>
 
-          <div className="broadcast-status"><i /> A late game in the back room <em>Open</em></div>
+          <div className="broadcast-status"><i /> The late show is on <em>Open</em></div>
           <h1>Pull up a chair.<br /><span>Trust your read.</span></h1>
           <p>The felt is worn, the light hangs low, and every regular has a tell. Play freshly shuffled Hold&apos;em hands from the first deal to the river&mdash;then settle up with the truth.</p>
 
