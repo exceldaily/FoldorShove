@@ -1598,6 +1598,378 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .site-footer { align-items: flex-start; flex-direction: column; gap: 13px; }
 }
 
+/* Backroom cardroom skin */
+:root {
+  --ink: #eee1c4;
+  --muted: #b4a184;
+  --dim: #806f5a;
+  --bg: #100b08;
+  --panel: #1a130e;
+  --panel-2: #211710;
+  --line: rgba(218, 183, 119, .16);
+  --green: #244c3b;
+  --green-2: #183a2d;
+  --amber: #c99a50;
+  --amber-2: #e1bb72;
+  --red: #8f3028;
+  --blue: #6f7b74;
+  --radius: 5px;
+}
+html { background: #100b08; }
+body {
+  background:
+    radial-gradient(circle at 18% 5%, rgba(112, 72, 38, .12), transparent 28%),
+    linear-gradient(135deg, #120d09, #0c0907);
+  color: var(--ink);
+  font-family: Baskerville, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+body::before {
+  background-image:
+    radial-gradient(circle, rgba(235, 215, 177, .045) 0 1px, transparent 1.5px),
+    linear-gradient(115deg, transparent 48%, rgba(221,191,139,.018) 50%, transparent 52%);
+  background-size: 19px 19px, 67px 67px;
+  content: "";
+  inset: 0;
+  opacity: .34;
+  pointer-events: none;
+  position: fixed;
+  z-index: 100;
+}
+.eyebrow,
+.live-label,
+.broadcast-status,
+.stage-crown,
+.coverage-bar,
+.run-stats,
+.run-metric span,
+.action-history,
+.brand-wordmark small,
+.trait,
+.situation-list,
+.objective-progress,
+.objective-mission,
+.leaderboard-card th {
+  font-family: "Courier New", Courier, monospace;
+}
+.btn {
+  border-radius: 2px;
+  font-family: "Copperplate Gothic Light", "Bookman Old Style", Georgia, serif;
+  letter-spacing: .08em;
+}
+.site-header {
+  background:
+    linear-gradient(180deg, rgba(38,22,14,.96), rgba(20,13,9,.98)),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 72px);
+  border-bottom: 1px solid rgba(205,160,88,.34);
+  box-shadow: 0 7px 24px rgba(0,0,0,.36), inset 0 -3px rgba(80,42,22,.3);
+}
+.brand-logo, .hero-brand-logo, .footer-brand img {
+  filter: sepia(.18) saturate(.82) brightness(.94) drop-shadow(0 7px 12px rgba(0,0,0,.48));
+}
+.brand-wordmark strong {
+  color: #f1dfbd;
+  font-family: "Copperplate Gothic Bold", "Bookman Old Style", Georgia, serif;
+}
+.brand-wordmark em { color: #c7954c; }
+.brand-wordmark small { color: #8d7659; }
+.site-header nav a {
+  color: #b3a186;
+  font-family: "Courier New", Courier, monospace;
+  font-size: .69rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.site-header nav a:hover, .site-header nav a.active {
+  background: rgba(92,52,31,.3);
+  box-shadow: inset 0 -2px #a8753e;
+  color: #f0dbb7;
+}
+.smokehouse-home {
+  background:
+    radial-gradient(circle at 78% 5%, rgba(94,63,39,.16), transparent 33%),
+    #100b08;
+}
+.smokehouse-home .championship-ribbon {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 64px),
+    linear-gradient(90deg, #4b241b, #6d3525 50%, #4b241b);
+  border-color: #9f743f;
+  color: #e6cfaa;
+  font-family: "Courier New", Courier, monospace;
+}
+.smokehouse-home .championship-ribbon b { color: #c99b56; }
+.smokehouse-home .championship-ribbon em { color: #a88d68; }
+.smokehouse-home .championship-hero {
+  background:
+    linear-gradient(180deg, rgba(16,10,7,.08) 0 69%, rgba(22,11,7,.74) 69%),
+    repeating-linear-gradient(90deg, transparent 0 88px, rgba(204,154,82,.035) 88px 90px),
+    radial-gradient(ellipse at 70% 18%, rgba(221,169,91,.15), transparent 28%),
+    radial-gradient(ellipse at 30% 20%, rgba(139,90,48,.15), transparent 24%),
+    linear-gradient(135deg, #21150f, #100c09 57%, #18100b);
+  border-bottom-color: #654024;
+}
+.smokehouse-home .championship-hero::before {
+  background:
+    repeating-linear-gradient(90deg, rgba(112,62,34,.25) 0 3px, rgba(45,23,15,.2) 3px 88px),
+    linear-gradient(#311a10, #160d09);
+  bottom: 0;
+  box-shadow: inset 0 1px rgba(230,178,94,.11), inset 0 7px 16px rgba(0,0,0,.42);
+  height: 28%;
+  inset-inline: 0;
+  mask-image: none;
+  top: auto;
+}
+.smokehouse-home .championship-hero::after {
+  background: linear-gradient(90deg, #2f170e, #865127 50%, #2f170e);
+  height: 6px;
+}
+.smokehouse-home .arena-grid {
+  background-image:
+    radial-gradient(circle, rgba(214,174,110,.055) 1px, transparent 1px),
+    linear-gradient(45deg, transparent 47%, rgba(205,158,84,.025) 48% 52%, transparent 53%);
+  background-size: 18px 18px, 48px 48px;
+  mask-image: none;
+  opacity: .55;
+}
+.smokehouse-home .arena-spotlight {
+  background: linear-gradient(180deg, rgba(235,184,93,.11), transparent 72%);
+  filter: blur(2px);
+  opacity: .65;
+}
+.room-smoke {
+  background:
+    radial-gradient(ellipse at 36% 55%, rgba(222,214,195,.1), transparent 39%),
+    radial-gradient(ellipse at 70% 35%, rgba(197,188,169,.075), transparent 33%);
+  filter: blur(34px);
+  height: 330px;
+  opacity: .58;
+  pointer-events: none;
+  position: absolute;
+  width: 630px;
+  z-index: 1;
+}
+.smoke-one { animation: cardroom-smoke 17s ease-in-out infinite alternate; left: 22%; top: 8%; }
+.smoke-two { animation: cardroom-smoke 23s ease-in-out -8s infinite alternate-reverse; right: -8%; top: 32%; transform: scale(.85); }
+.smokehouse-home .series-lockup > div:last-child > span,
+.smokehouse-home .broadcast-status { color: #ab9677; }
+.smokehouse-home .series-lockup > div:last-child > strong {
+  color: #ead9b8;
+  font-family: "Copperplate Gothic Bold", "Bookman Old Style", Georgia, serif;
+  font-size: 1.4rem;
+}
+.smokehouse-home .series-lockup > div:last-child > small { color: #bb8b49; }
+.smokehouse-home .broadcast-status i {
+  animation: ember-glow 2.1s ease-in-out infinite;
+  background: #b9783d;
+  box-shadow: 0 0 0 5px rgba(185,120,61,.1);
+}
+.smokehouse-home .broadcast-status em {
+  background: #542b1d;
+  border: 1px solid rgba(202,155,82,.38);
+  color: #d8ba87;
+}
+.smokehouse-home .championship-copy h1 {
+  color: #eee1c5;
+  font-family: Baskerville, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -.055em;
+  text-shadow: 0 3px #160c07, 0 11px 28px rgba(0,0,0,.44);
+}
+.smokehouse-home .championship-copy h1 span {
+  background: linear-gradient(180deg, #d2a45d, #966631);
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
+}
+.smokehouse-home .championship-copy > p {
+  color: #b9a78a;
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+.smokehouse-home .championship-copy .btn.primary {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.1), transparent 44%),
+    linear-gradient(#c49a58, #93652f);
+  border-color: #d8b475;
+  box-shadow: inset 0 1px rgba(255,255,255,.24), 0 4px 0 #563517, 0 13px 30px rgba(0,0,0,.3);
+  color: #21140b;
+}
+.smokehouse-home .championship-copy .btn.ghost {
+  background: rgba(35,21,14,.68);
+  border-color: rgba(191,145,76,.36);
+  color: #dec9a5;
+}
+.smokehouse-home .event-meta { border-color: rgba(198,151,79,.22); }
+.smokehouse-home .event-meta > div { border-color: rgba(198,151,79,.18); }
+.smokehouse-home .event-meta strong { color: #c39750; }
+.smokehouse-home .event-meta span {
+  color: #947e61;
+  font-family: "Courier New", Courier, monospace;
+}
+.smokehouse-home .stage-crown {
+  background:
+    linear-gradient(90deg, #29160f, #402417 50%, #29160f);
+  border-color: #8f6334;
+  border-bottom: 3px solid #6c3b24;
+  box-shadow: inset 0 0 0 3px rgba(16,8,5,.35), 0 10px 28px rgba(0,0,0,.5);
+}
+.smokehouse-home .stage-crown span,
+.smokehouse-home .stage-crown em { color: #967f61; }
+.smokehouse-home .stage-crown strong { color: #d8b06b; }
+.smokehouse-home .stage-lights i {
+  background: radial-gradient(circle, #ffedb0 0 20%, #d19a46 24%, #4f2d10 55%, transparent 58%);
+  filter: drop-shadow(0 4px 11px rgba(211,156,68,.62));
+}
+.smokehouse-home .championship-table-card {
+  background:
+    linear-gradient(135deg, #5d2e1d 0 8px, #1c100b 8px calc(100% - 8px), #6d4223 calc(100% - 8px));
+  border-color: #8f6637;
+  box-shadow: 0 35px 90px rgba(0,0,0,.62), inset 0 0 0 6px rgba(20,9,5,.58);
+}
+.smokehouse-home .championship-table-card .scenario-preview {
+  background: #10130f;
+  border-color: rgba(205,164,91,.2);
+}
+.smokehouse-home .championship-table-card .scenario-preview > header { color: #927f66; }
+.smokehouse-home .championship-table-card .scenario-preview > header b { color: #c79a53; }
+.smokehouse-home .championship-table-card .mini-table {
+  background:
+    radial-gradient(ellipse at center, rgba(57,103,79,.22), transparent 55%),
+    linear-gradient(150deg, #214b3a, #14382b 66%, #102a21);
+  border-color: #302d25;
+  box-shadow: inset 0 0 34px rgba(0,0,0,.28), inset 0 0 0 2px rgba(213,177,109,.09), 0 7px 20px rgba(0,0,0,.45);
+}
+.smokehouse-home .championship-table-card .mini-table::after { border-color: rgba(212,178,108,.16); }
+.smokehouse-home .championship-table-card .mini-opponent img { border-color: #b58a46; filter: sepia(.2) saturate(.75); }
+.smokehouse-home .championship-table-card .mini-opponent small { color: #a3b1a1; }
+.smokehouse-home .championship-table-card .preview-pot { background: #673326; color: #d6b06f; }
+.smokehouse-home .championship-table-card .preview-decision button:last-child { background: linear-gradient(#c9a15f, #966a35); }
+.smokehouse-home .broadcast-lower-third {
+  background: linear-gradient(90deg, #673326 0 5px, #272017 5px);
+  border-color: rgba(197,154,83,.25);
+}
+.smokehouse-home .coverage-bar {
+  background: #130d09;
+  border-color: rgba(190,144,76,.34);
+}
+.smokehouse-home .coverage-bar span { background: #5e2f21; color: #dec39a; }
+.smokehouse-home .coverage-bar b { color: #bd914b; }
+.smokehouse-home .coverage-bar em { color: #796a57; }
+.smokehouse-home .home-feature-rail {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, transparent 1px 82px),
+    linear-gradient(90deg, #21140d, #2d1b11 52%, #21140d);
+  border-bottom-color: rgba(191,144,75,.24);
+}
+.smokehouse-home .home-feature-rail > div { border-color: rgba(195,148,79,.18); }
+.smokehouse-home .home-feature-rail i { color: #9d6c36; }
+.smokehouse-home .home-feature-rail strong { color: #dbc7a5; }
+.smokehouse-home .home-feature-rail small { color: #8f795d; }
+.smokehouse-home .daily-card,
+.smokehouse-home .home-stats {
+  background:
+    linear-gradient(135deg, rgba(102,57,31,.12), transparent 48%),
+    linear-gradient(145deg, #211710, #17100c);
+  border-color: rgba(193,146,78,.23);
+}
+.smokehouse-home .daily-card::after,
+.smokehouse-home .home-stats::after { background: radial-gradient(circle, rgba(119,72,38,.2), transparent 68%); }
+.smokehouse-home .calendar-icon {
+  background: #2b1b12;
+  border-color: rgba(195,146,76,.28);
+  font-family: "Courier New", Courier, monospace;
+}
+.smokehouse-home .home-opponents {
+  background:
+    radial-gradient(circle at 79% 0, rgba(105,65,35,.14), transparent 34%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 1px, transparent 1px 96px),
+    linear-gradient(180deg, #130d09, #100b08);
+  border-color: rgba(191,145,76,.17);
+}
+.smokehouse-home .home-opponents::before { background: linear-gradient(90deg, transparent, #70402a, #bd8d48, #70402a, transparent); }
+.smokehouse-home .opponents-heading h2,
+.smokehouse-home .section-heading h2 {
+  color: #e8d8bb;
+  font-family: Baskerville, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-weight: 500;
+}
+.smokehouse-home .opponents-heading > div:last-child { border-color: rgba(194,146,76,.22); }
+.smokehouse-home .opponents-heading p { color: #a18e72; }
+.smokehouse-home .opponents-heading a { color: #bd914b; }
+.smokehouse-home .home-opponent-card {
+  background: linear-gradient(160deg, #281b13, #17100c);
+  border-color: rgba(190,144,77,.18);
+}
+.smokehouse-home .home-opponent-card:hover { border-color: rgba(206,160,85,.48); }
+.smokehouse-home .opponent-photo-wrap img { filter: sepia(.38) saturate(.65) contrast(1.04); }
+.smokehouse-home .home-opponent-card:hover .opponent-photo-wrap img { filter: sepia(.24) saturate(.82) contrast(1.04); }
+.smokehouse-home .opponent-photo-wrap::after { background: linear-gradient(180deg, transparent 43%, rgba(29,17,11,.38) 67%, #20150f 100%); }
+.smokehouse-home .opponent-photo-wrap > span { background: #633426; border-color: #b58947; }
+.smokehouse-home .home-opponent-card small,
+.smokehouse-home .home-opponent-card p,
+.smokehouse-home .home-opponent-card footer span { color: #88745a; }
+.smokehouse-home .home-opponent-card h3 { color: #ddc9a6; font-family: Baskerville, Georgia, serif; }
+.smokehouse-home .home-opponent-card footer { border-color: rgba(189,143,75,.14); }
+.smokehouse-home .home-opponent-card footer b { color: #b98b47; }
+.smokehouse-home .how-section {
+  background:
+    radial-gradient(circle at 15% 16%, rgba(116,72,38,.08), transparent 28%),
+    linear-gradient(180deg, #100b08, #130d09);
+  max-width: none;
+  padding-inline: max(30px, calc((100vw - 1290px)/2));
+}
+.smokehouse-home .step-grid article {
+  background:
+    linear-gradient(145deg, rgba(88,51,29,.18), transparent 52%),
+    linear-gradient(150deg, #211710, #15100c);
+  border-color: rgba(188,141,74,.2);
+  box-shadow: inset 0 0 30px rgba(0,0,0,.12);
+}
+.smokehouse-home .step-grid article::after { background: linear-gradient(90deg, #70402a, #bd8d48); }
+.smokehouse-home .step-grid span { color: #ae7e3e; }
+.smokehouse-home .step-grid h3 { color: #dcc7a5; font-family: Baskerville, Georgia, serif; }
+.smokehouse-home .step-grid p,
+.smokehouse-home .section-heading p { color: #988469; }
+.smokehouse-home .principle-banner {
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 72px),
+    linear-gradient(100deg, #4b2a1c, #714426 55%, #3d2418);
+  border-block-color: #9c7139;
+  color: #ead9b8;
+  box-shadow: inset 0 8px 24px rgba(0,0,0,.2);
+}
+.smokehouse-home .principle-banner h2 { font-family: Baskerville, Georgia, serif; font-weight: 500; }
+.smokehouse-home .principle-banner p { border-color: rgba(229,197,143,.24); color: #d0b895; }
+.smokehouse-home .site-footer { color: #89765f; }
+.smokehouse-home .site-footer > span { color: #d6c19e; }
+.smokehouse-home .site-footer a { color: #b48747; }
+.game-shell,
+.page-shell,
+.results-page,
+.campaign-page {
+  font-family: Baskerville, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+.game-shell {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(45,83,62,.13), transparent 40%),
+    #0f0c09;
+}
+.game-topbar,
+.intel-panel,
+.history-panel { background-color: #15100c; }
+.panel,
+.review-card,
+.settings-panel,
+.leaderboard-card,
+.challenge-hero { border-color: rgba(190,144,77,.18); }
+@keyframes cardroom-smoke {
+  from { opacity: .3; transform: translate3d(-35px, 8px, 0) scale(.92); }
+  to { opacity: .62; transform: translate3d(55px, -18px, 0) scale(1.08); }
+}
+@keyframes ember-glow {
+  50% { box-shadow: 0 0 0 8px rgba(185,120,61,.03), 0 0 16px rgba(185,120,61,.42); }
+}
+
 /* Visible street-by-street runout */
 .board-card-slot { perspective: 600px; }
 .board-card-slot.new-card .playing-card { animation: deal-community-card .48s cubic-bezier(.2,.78,.25,1); }

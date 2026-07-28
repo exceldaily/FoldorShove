@@ -16,16 +16,16 @@ export const metadata: Metadata = {
   applicationName: "Fold or Shove",
   keywords: ["poker training", "Texas Hold'em", "poker decisions", "pot odds", "virtual chips"],
   openGraph: {
-    title: "Fold or Shove Championship Series",
-    description: "Make the read. Own the moment. Play every street under the lights.",
+    title: "Fold or Shove — The Backroom Poker Game",
+    description: "Pull up a chair. Trust your read. Play every street and settle with the truth.",
     type: "website",
-    images: [{ url: "/og-championship.png", width: 1200, height: 630, alt: "Fold or Shove — Make the Read. Own the Moment." }],
+    images: [{ url: "/og-cardroom.png", width: 1200, height: 630, alt: "Fold or Shove — Pull Up a Chair. Trust Your Read." }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Fold or Shove Championship Series",
-    description: "Make the read. Own the moment. Play every street under the lights.",
-    images: ["/og-championship.png"],
+    title: "Fold or Shove — The Backroom Poker Game",
+    description: "Pull up a chair. Trust your read. Play every street and settle with the truth.",
+    images: ["/og-cardroom.png"],
   },
 };
 

@@ -23,7 +23,7 @@ export function SiteHeader() {
         <Image className="brand-logo" alt="" height={46} src="/brand/fold-or-shove-mark.webp" unoptimized width={46} />
         <span className="brand-wordmark">
           <strong>FOLD <em>OR</em> SHOVE</strong>
-          <small>Decision Poker</small>
+          <small>The Backroom Game</small>
         </span>
       </Link>
       <button className="mobile-menu-button" aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen((value) => !value)}>
