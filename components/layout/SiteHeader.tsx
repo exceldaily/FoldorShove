@@ -19,8 +19,8 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="site-header">
-      <Link className="brand" href="/" aria-label="Fold or Shove home">
-        <Image className="brand-logo" alt="" height={46} src="/brand/fold-or-shove-mark.webp" unoptimized width={46} />
+      <Link className="brand" href="/">
+        <Image className="brand-logo" alt="Home" height={46} src="/brand/fold-or-shove-mark.webp" unoptimized width={46} />
         <span className="brand-wordmark">
           <strong>FOLD <em>OR</em> SHOVE</strong>
           <small>Retro Decision Poker</small>

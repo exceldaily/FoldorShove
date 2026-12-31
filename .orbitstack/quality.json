@@ -1,0 +1,40 @@
+{
+  "project": "foldorshove",
+  "type": "web",
+  "phases": [
+    [
+      {
+        "name": "typecheck",
+        "run": "npm run typecheck"
+      },
+      {
+        "name": "lint",
+        "run": "npm run lint"
+      },
+      {
+        "name": "unit",
+        "run": "npm run test"
+      }
+    ],
+    [
+      {
+        "name": "build",
+        "run": "npx next build"
+      }
+    ],
+    [
+      {
+        "name": "browser",
+        "run": "npx playwright test",
+        "browser": true,
+        "timeoutSec": 420
+      }
+    ]
+  ],
+  "limits": {
+    "stepTimeoutSec": 300,
+    "totalTimeoutSec": 900,
+    "maxFailedRuns": 3,
+    "maxRunsPerDay": 25
+  }
+}

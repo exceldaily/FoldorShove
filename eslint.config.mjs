@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated output, ignored by git as well.
+    "outputs/**",
+    "work/**",
+    ".vinext/**",
+    ".orbitstack/reports/**",
   ]),
 ]);
 

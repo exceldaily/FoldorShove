@@ -470,12 +470,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .category-table small { color: var(--dim); text-align: right; }
 .category-table p { color: var(--muted); font-size: .68rem; line-height: 1.5; }
 .achievement-list { margin-top: 16px; }
-.achievement-list > div { align-items: center; display: flex; gap: 10px; opacity: .42; padding: 7px 0; }
+.achievement-list > div { align-items: center; display: flex; gap: 10px; opacity: .75; padding: 7px 0; }
 .achievement-list > div.unlocked { opacity: 1; }
 .achievement-list i { align-items: center; background: #2d332e; border-radius: 50%; color: var(--amber); display: flex; font-size: .55rem; font-style: normal; height: 25px; justify-content: center; width: 25px; }
 .achievement-list span { display: flex; flex-direction: column; gap: 2px; }
 .achievement-list strong { font-size: .64rem; }
-.achievement-list small { color: var(--dim); font-size: .52rem; }
+.achievement-list small { color: var(--muted); font-size: .52rem; }
 .history-table { margin-top: 13px; }
 .table-scroll { overflow-x: auto; }
 .history-table table { border-collapse: collapse; font-size: .62rem; margin-top: 18px; width: 100%; }
@@ -630,7 +630,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   border-radius: 13px;
   display: grid;
   gap: 22px;
-  grid-template-columns: minmax(220px, 1.4fr) auto minmax(330px, 1.2fr) minmax(185px, .8fr) auto;
+  grid-template-columns: minmax(170px, 1.4fr) auto minmax(230px, 1.2fr) minmax(140px, .8fr) auto;
   padding: 26px;
   position: relative;
 }

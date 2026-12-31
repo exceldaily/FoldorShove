@@ -119,7 +119,7 @@ export function StatsDashboard() {
       <section className="stat-card history-table" id="history">
         <header><div><span className="eyebrow">Recent hands</span><h2>Hand history</h2></div></header>
         {stats.recentHands.length ? (
-          <div className="table-scroll"><table><thead><tr><th>Played</th><th>Seed</th><th>Action</th><th>Score</th><th>Outcome</th><th>Chips</th></tr></thead>
+          <div className="table-scroll" role="region" aria-label="Hand history table" tabIndex={0}><table><thead><tr><th>Played</th><th>Seed</th><th>Action</th><th>Score</th><th>Outcome</th><th>Chips</th></tr></thead>
             <tbody>{stats.recentHands.map((hand) => <tr key={`${hand.playedAt}-${hand.seed}`}><td>{new Date(hand.playedAt).toLocaleDateString()}</td><td className="mono">{hand.seed}</td><td>{hand.decision.selectedAction}</td><td><span className={`rating-pill ${hand.decision.rating.toLowerCase()}`}>{hand.decision.rating}</span></td><td>{hand.winner}</td><td className={hand.delta >= 0 ? "positive" : "negative"}>{hand.delta >= 0 ? "+" : ""}${hand.delta.toLocaleString()}</td></tr>)}</tbody>
           </table></div>
         ) : <p className="empty-state">No hands yet. Start a run to build your history.</p>}

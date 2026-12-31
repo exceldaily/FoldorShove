@@ -60,12 +60,12 @@ export function LeaderboardsPage() {
         <div><span className="eyebrow">Decision room rankings</span><h1>Mastery leads. Speed only breaks ties.</h1><p>Scores weight strategic quality above difficulty, streaks, and bankroll performance. Demo rows are labeled and are not live player data.</p></div>
         <div className="leaderboard-rule"><span>RANK ORDER</span><ol><li>Mastery Score</li><li>Accuracy</li><li>Ending bankroll</li><li>Decision time</li></ol></div>
       </div>
-      <div className="leaderboard-tabs" role="tablist">
-        {tabs.map((tab) => <button className={category === tab.id ? "active" : ""} onClick={() => setCategory(tab.id)} key={tab.id}>{tab.label}</button>)}
+      <div className="leaderboard-tabs" role="group" aria-label="Leaderboard type">
+        {tabs.map((tab) => <button aria-pressed={category === tab.id} className={category === tab.id ? "active" : ""} onClick={() => setCategory(tab.id)} key={tab.id}>{tab.label}</button>)}
       </div>
       <section className="leaderboard-card">
         <header><span>{tabs.find((tab) => tab.id === category)?.label}</span><small>{category === "opponent" ? "Your local mastery by opponent" : "Local development leaderboard"}</small></header>
-        <div className="table-scroll">
+        <div className="table-scroll" role="region" aria-label="Leaderboard table" tabIndex={0}>
           <table>
             <thead><tr><th>Rank</th><th>Player</th><th>Mastery</th><th>Accuracy</th><th>{category === "opponent" ? "Opponent" : "Bankroll"}</th><th>Streak</th><th>Grade</th><th>Period</th></tr></thead>
             <tbody>
